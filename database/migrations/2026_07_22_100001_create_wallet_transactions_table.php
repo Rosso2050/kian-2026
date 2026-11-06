@@ -8,6 +8,10 @@ class CreateWalletTransactionsTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('wallet_transactions')) {
+            return;
+        }
+
         Schema::create('wallet_transactions', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('wallet_id');

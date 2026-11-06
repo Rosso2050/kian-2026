@@ -26,6 +26,7 @@ class AddMultiCurrencyFieldsToTransactionsTable extends Migration
                 $table->string('currency_code', 10)->nullable()->default('EGP')
                     ->after('cashAmount')
                     ->comment('Currency of cashAmount. NULL or EGP = Egyptian Pound (legacy)');
+                $table->index('currency_code');
             }
 
             // Reference amount in EGP for cross-currency reporting
@@ -54,10 +55,8 @@ class AddMultiCurrencyFieldsToTransactionsTable extends Migration
                 $table->unsignedInteger('beneficiary_group_id')->nullable()
                     ->after('commission_plan_id')
                     ->comment('Country group of the beneficiary at time of commission grant');
+                $table->index('beneficiary_group_id');
             }
-
-            $table->index('currency_code');
-            $table->index('beneficiary_group_id');
         });
     }
 

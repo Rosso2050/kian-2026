@@ -8,6 +8,10 @@ class CreateRefundUserAcknowledgmentsTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('refund_user_acknowledgments')) {
+            return;
+        }
+
         Schema::create('refund_user_acknowledgments', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('user_id')->unique();

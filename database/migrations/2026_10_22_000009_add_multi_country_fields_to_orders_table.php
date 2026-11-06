@@ -25,6 +25,7 @@ class AddMultiCountryFieldsToOrdersTable extends Migration
                 $table->unsignedInteger('buyer_country_group_id')->nullable()
                     ->after('country_id')
                     ->comment('Country group of buyer at time of order');
+                $table->index('buyer_country_group_id');
             }
 
             if (!Schema::hasColumn('orders', 'order_currency_code')) {
@@ -56,8 +57,6 @@ class AddMultiCountryFieldsToOrdersTable extends Migration
                     ->after('order_total')
                     ->comment('Reference total in EGP for admin reporting');
             }
-
-            $table->index('buyer_country_group_id');
         });
     }
 

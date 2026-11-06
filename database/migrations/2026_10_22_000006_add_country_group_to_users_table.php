@@ -24,6 +24,7 @@ class AddCountryGroupToUsersTable extends Migration
                 $table->unsignedInteger('country_group_id')->nullable()
                     ->after('country_id')
                     ->comment('Market group the user belongs to. Determines pricing, currency, and commission plan');
+                $table->index('country_group_id');
             }
 
             // Wallet currency for this user's EC balance
@@ -34,8 +35,6 @@ class AddCountryGroupToUsersTable extends Migration
                     ->default('EGP')
                     ->comment('Currency code of this user EC wallet balance');
             }
-
-            $table->index('country_group_id');
         });
     }
 

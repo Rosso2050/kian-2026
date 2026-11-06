@@ -8,6 +8,10 @@ class CreateWalletReconciliationsTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('wallet_reconciliations')) {
+            return;
+        }
+
         Schema::create('wallet_reconciliations', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('wallet_id');

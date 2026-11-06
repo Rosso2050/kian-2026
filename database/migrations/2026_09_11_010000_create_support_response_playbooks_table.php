@@ -8,6 +8,10 @@ class CreateSupportResponsePlaybooksTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('support_response_playbooks')) {
+            return;
+        }
+
         Schema::create('support_response_playbooks', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('support_department_id')->nullable()->index();

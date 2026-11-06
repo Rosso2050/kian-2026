@@ -68,7 +68,7 @@ class UserNode extends Node
         return $this->belongsTo($this->userClass, 'uid');
     }
 
-    public function newCollection(array $models = [])
+    public function newCollection(array $models = []): \Baum\Extensions\Eloquent\Collection
     {
         return new NodesCollection($models);
     }

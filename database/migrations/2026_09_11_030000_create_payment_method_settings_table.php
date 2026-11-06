@@ -9,6 +9,10 @@ class CreatePaymentMethodSettingsTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('payment_method_settings')) {
+            return;
+        }
+
         Schema::create('payment_method_settings', function (Blueprint $table) {
             $table->unsignedInteger('id')->primary();
             $table->tinyInteger('ec_enabled')->default(1);

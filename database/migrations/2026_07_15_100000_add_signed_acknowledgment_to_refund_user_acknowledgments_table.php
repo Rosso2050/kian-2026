@@ -8,6 +8,10 @@ class AddSignedAcknowledgmentToRefundUserAcknowledgmentsTable extends Migration
 {
     public function up()
     {
+        if (Schema::hasColumn('refund_user_acknowledgments', 'signed_acknowledgment')) {
+            return;
+        }
+
         Schema::table('refund_user_acknowledgments', function (Blueprint $table) {
             $table->string('signed_acknowledgment')->nullable()->after('transfer_image');
         });

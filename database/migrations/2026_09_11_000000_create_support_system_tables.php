@@ -9,6 +9,10 @@ class CreateSupportSystemTables extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('support_tickets')) {
+            return;
+        }
+
         Schema::create('support_departments', function (Blueprint $table) {
             $table->increments('id');
             $table->string('slug', 100)->unique();
