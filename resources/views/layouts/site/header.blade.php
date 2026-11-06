@@ -2,10 +2,7 @@
     $user = \Illuminate\Support\Facades\Auth::user();
     $activeGroups = app(\App\Services\CountryGroupService::class)->getActiveGroups();
     $currentGroup = current_country_group();
-    $cats = \App\Entities\Category::where('status', 1)->whereHas('products')->get(['id', 'name']);
-    if (is_null($user)) {
-        $cats = $cats->where('id', '!=', 8);
-    }
+    $cats = \App\Entities\Category::where('status', 1)->where('id', '!=', 8)->whereHas('products')->get(['id', 'name']);
 @endphp
 
 <header class="header kian-header" style="position: relative; z-index: 1000;">
@@ -130,14 +127,6 @@
                             </li>
                         @endforeach
                     </ul>
-                </div>
-
-                {{-- Packages Spotlight (Category 8) --}}
-                <div class="gl-capsule-item {{ request()->is('*products/category/8*') ? 'active' : '' }}">
-                    <a href="{{ route('category.show', 8) }}" class="gl-capsule-btn is-packages">
-                        <span class="gl-nav-badge-icon"><i class="fa fa-gem"></i></span>
-                        <span>باقات كيان</span>
-                    </a>
                 </div>
 
                 {{-- New Start / Join --}}

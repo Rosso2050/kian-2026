@@ -216,13 +216,9 @@
             <ul class="mobile-menu">
                 <li><a href="{{ route('home') }}"><i class="fa fa-home mr-2 text-warning"></i> @lang('lang.home')</a></li>
                 <li><a href="{{ route('shop.index') }}"><i class="fa fa-th mr-2 text-warning"></i> @lang('lang.shop') (جميع المنتجات)</a></li>
-                <li><a href="{{ route('category.show', 8) }}"><i class="fa fa-gem mr-2 text-warning"></i> باقات كيان (Packages)</a></li>
                 <li>
                     <?php
-                    $mobileCats = \App\Entities\Category::where('status', 1)->whereHas('products')->get(['id', 'name']);
-                    if (is_null($user)) {
-                        $mobileCats = $mobileCats->where('id', '!=', 8);
-                    }
+                    $mobileCats = \App\Entities\Category::where('status', 1)->where('id', '!=', 8)->whereHas('products')->get(['id', 'name']);
                     ?>
                     <a href="#"><i class="fa fa-layer-group mr-2 text-warning"></i> @lang('lang.categories')</a>
                     <ul>
