@@ -1,0 +1,36 @@
+Database changes for the financial workflow update:
+
+Live database status:
+- No live database schema changes were applied yet.
+- Attempted command: `php artisan migrate --force`
+- Result: failed because MySQL connection to `127.0.0.1:3306` / database `kian` was refused.
+- The migration file was created and is ready to apply once the database connection is available.
+
+1. banks table
+- Added `wallet_number` VARCHAR nullable
+- Added `wallet_owner_name` VARCHAR nullable
+- Added `daily_limit` DECIMAL(12,2) default 0
+- Added `monthly_limit` DECIMAL(12,2) default 0
+- Added `is_active` BOOLEAN default 1
+- Added `sort_order` INT default 0
+
+2. deposits table
+- Added `transaction_number` VARCHAR nullable
+- Added `approved_by` BIGINT nullable
+- Added `approved_at` TIMESTAMP nullable
+- Added `transaction_id` BIGINT nullable
+
+3. withdrawals table
+- Added `wallet_owner_name` VARCHAR nullable
+- Added `otp_code` VARCHAR nullable
+- Added `otp_sent_at` TIMESTAMP nullable
+- Added `otp_expires_at` TIMESTAMP nullable
+- Added `otp_verified_at` TIMESTAMP nullable
+- Added `frozen_at` TIMESTAMP nullable
+- Added `released_at` TIMESTAMP nullable
+- Added `transaction_id` BIGINT nullable
+
+4. data notes
+- Existing `banks` records should be updated with wallet number, owner name, daily/monthly limits, and active state.
+- Existing pending withdrawals remain pending; only newly created requests use OTP/freeze workflow.
+- Existing transactions are not rewritten; new cash transactions are routed through `user.id=1` as the central accountant account.

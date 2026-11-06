@@ -1,0 +1,314 @@
+-- =========================================================
+-- 2026_09_11_000000_create_support_system_tables
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `support_departments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `slug` VARCHAR(100) NOT NULL,
+  `name_ar` VARCHAR(191) NOT NULL,
+  `name_en` VARCHAR(191) DEFAULT NULL,
+  `description` TEXT DEFAULT NULL,
+  `is_active` TINYINT NOT NULL DEFAULT 1,
+  `requires_week` TINYINT NOT NULL DEFAULT 0,
+  `automatic_response_enabled` TINYINT NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `support_departments_slug_unique` (`slug`),
+  KEY `support_departments_is_active_index` (`is_active`),
+  KEY `support_departments_requires_week_index` (`requires_week`),
+  KEY `support_departments_automatic_response_enabled_index` (`automatic_response_enabled`),
+  KEY `support_departments_sort_order_index` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_subdepartments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_department_id` INT UNSIGNED NOT NULL,
+  `slug` VARCHAR(100) NOT NULL,
+  `name_ar` VARCHAR(191) NOT NULL,
+  `name_en` VARCHAR(191) DEFAULT NULL,
+  `description` TEXT DEFAULT NULL,
+  `is_active` TINYINT NOT NULL DEFAULT 1,
+  `requires_week` TINYINT NOT NULL DEFAULT 0,
+  `automatic_response_enabled` TINYINT NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `support_subdepartments_slug_unique` (`slug`),
+  KEY `support_subdepartments_support_department_id_index` (`support_department_id`),
+  KEY `support_subdepartments_is_active_index` (`is_active`),
+  KEY `support_subdepartments_requires_week_index` (`requires_week`),
+  KEY `support_subdepartments_automatic_response_enabled_index` (`automatic_response_enabled`),
+  KEY `support_subdepartments_sort_order_index` (`sort_order`),
+  KEY `support_subdepartments_dept_active_index` (`support_department_id`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_settings` (
+  `id` INT UNSIGNED NOT NULL,
+  `auto_response_enabled` TINYINT NOT NULL DEFAULT 1,
+  `legacy_archive_enabled` TINYINT NOT NULL DEFAULT 1,
+  `first_response_sla_minutes` INT NOT NULL DEFAULT 240,
+  `resolution_sla_minutes` INT NOT NULL DEFAULT 1440,
+  `default_priority` VARCHAR(20) NOT NULL DEFAULT 'normal',
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_tickets` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ticket_no` VARCHAR(30) NOT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `legacy_question_id` INT UNSIGNED DEFAULT NULL,
+  `support_department_id` INT UNSIGNED NOT NULL,
+  `support_subdepartment_id` INT UNSIGNED DEFAULT NULL,
+  `week_id` INT UNSIGNED DEFAULT NULL,
+  `subject` VARCHAR(255) NOT NULL,
+  `status` VARCHAR(30) NOT NULL DEFAULT 'new',
+  `priority` VARCHAR(20) NOT NULL DEFAULT 'normal',
+  `assigned_admin_id` INT UNSIGNED DEFAULT NULL,
+  `is_legacy` TINYINT NOT NULL DEFAULT 0,
+  `auto_response_enabled` TINYINT NOT NULL DEFAULT 1,
+  `requires_manual_review` TINYINT NOT NULL DEFAULT 0,
+  `auto_resolution` TINYINT NOT NULL DEFAULT 1,
+  `last_message_at` TIMESTAMP NULL DEFAULT NULL,
+  `resolved_at` TIMESTAMP NULL DEFAULT NULL,
+  `closed_at` TIMESTAMP NULL DEFAULT NULL,
+  `rated_at` TIMESTAMP NULL DEFAULT NULL,
+  `resolution_note` TEXT DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `support_tickets_ticket_no_unique` (`ticket_no`),
+  KEY `support_tickets_user_id_index` (`user_id`),
+  KEY `support_tickets_legacy_question_id_index` (`legacy_question_id`),
+  KEY `support_tickets_support_department_id_index` (`support_department_id`),
+  KEY `support_tickets_support_subdepartment_id_index` (`support_subdepartment_id`),
+  KEY `support_tickets_week_id_index` (`week_id`),
+  KEY `support_tickets_status_index` (`status`),
+  KEY `support_tickets_priority_index` (`priority`),
+  KEY `support_tickets_assigned_admin_id_index` (`assigned_admin_id`),
+  KEY `support_tickets_is_legacy_index` (`is_legacy`),
+  KEY `support_tickets_requires_manual_review_index` (`requires_manual_review`),
+  KEY `support_tickets_last_message_at_index` (`last_message_at`),
+  KEY `support_tickets_resolved_at_index` (`resolved_at`),
+  KEY `support_tickets_closed_at_index` (`closed_at`),
+  KEY `support_tickets_rated_at_index` (`rated_at`),
+  KEY `support_tickets_user_id_status_index` (`user_id`, `status`),
+  KEY `support_tickets_dept_sub_index` (`support_department_id`, `support_subdepartment_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_messages` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_ticket_id` INT UNSIGNED NOT NULL,
+  `sender_user_id` INT UNSIGNED DEFAULT NULL,
+  `sender_admin_id` INT UNSIGNED DEFAULT NULL,
+  `type` VARCHAR(20) NOT NULL DEFAULT 'customer',
+  `is_internal` TINYINT NOT NULL DEFAULT 0,
+  `message` TEXT NOT NULL,
+  `legacy_question_id` INT UNSIGNED DEFAULT NULL,
+  `metadata` JSON DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `support_messages_support_ticket_id_index` (`support_ticket_id`),
+  KEY `support_messages_sender_user_id_index` (`sender_user_id`),
+  KEY `support_messages_sender_admin_id_index` (`sender_admin_id`),
+  KEY `support_messages_type_index` (`type`),
+  KEY `support_messages_is_internal_index` (`is_internal`),
+  KEY `support_messages_legacy_question_id_index` (`legacy_question_id`),
+  KEY `support_messages_ticket_created_index` (`support_ticket_id`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_message_attachments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_message_id` INT UNSIGNED NOT NULL,
+  `storage_disk` VARCHAR(30) NOT NULL DEFAULT 'local',
+  `path` VARCHAR(500) NOT NULL,
+  `original_name` VARCHAR(255) DEFAULT NULL,
+  `mime_type` VARCHAR(100) DEFAULT NULL,
+  `extension` VARCHAR(20) DEFAULT NULL,
+  `size` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `width` INT UNSIGNED DEFAULT NULL,
+  `height` INT UNSIGNED DEFAULT NULL,
+  `sha1` VARCHAR(64) DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `support_message_attachments_support_message_id_index` (`support_message_id`),
+  KEY `support_message_attachments_sha1_index` (`sha1`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_ticket_ratings` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_ticket_id` INT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `rating` TINYINT NOT NULL,
+  `comment` TEXT DEFAULT NULL,
+  `rated_at` TIMESTAMP NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `support_ticket_ratings_support_ticket_id_unique` (`support_ticket_id`),
+  KEY `support_ticket_ratings_user_id_index` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `support_ticket_logs` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_ticket_id` INT UNSIGNED NOT NULL,
+  `actor_user_id` INT UNSIGNED DEFAULT NULL,
+  `action` VARCHAR(50) NOT NULL,
+  `meta` JSON DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `support_ticket_logs_support_ticket_id_index` (`support_ticket_id`),
+  KEY `support_ticket_logs_actor_user_id_index` (`actor_user_id`),
+  KEY `support_ticket_logs_action_index` (`action`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO `support_settings`
+(`id`, `auto_response_enabled`, `legacy_archive_enabled`, `first_response_sla_minutes`, `resolution_sla_minutes`, `default_priority`, `created_at`, `updated_at`)
+VALUES
+(1, 1, 1, 240, 1440, 'normal', NOW(), NOW());
+
+INSERT INTO `support_departments`
+(`slug`, `name_ar`, `name_en`, `is_active`, `requires_week`, `automatic_response_enabled`, `sort_order`, `created_at`, `updated_at`)
+VALUES
+('account-balance', 'رصيد وحساب', 'Account & Balance', 1, 0, 1, 10, NOW(), NOW()),
+('commissions', 'العمولات', 'Commissions', 1, 1, 1, 20, NOW(), NOW()),
+('packages', 'الباقات', 'Packages', 1, 0, 1, 30, NOW(), NOW()),
+('promotions', 'البروموهات', 'Promotions', 1, 0, 1, 40, NOW(), NOW()),
+('payments', 'المدفوعات', 'Payments', 1, 0, 1, 50, NOW(), NOW()),
+('technical-support', 'الدعم الفني', 'Technical Support', 1, 0, 0, 60, NOW(), NOW()),
+('other', 'أخرى', 'Other', 1, 0, 0, 70, NOW(), NOW())
+ON DUPLICATE KEY UPDATE
+  `name_ar` = VALUES(`name_ar`),
+  `name_en` = VALUES(`name_en`),
+  `requires_week` = VALUES(`requires_week`),
+  `automatic_response_enabled` = VALUES(`automatic_response_enabled`),
+  `sort_order` = VALUES(`sort_order`),
+  `updated_at` = NOW();
+
+INSERT INTO `support_subdepartments`
+(`support_department_id`, `slug`, `name_ar`, `name_en`, `description`, `is_active`, `requires_week`, `automatic_response_enabled`, `sort_order`, `created_at`, `updated_at`)
+SELECT d.id, v.slug, v.name_ar, v.name_en, NULL, 1, v.requires_week, 1, v.sort_order, NOW(), NOW()
+FROM (
+  SELECT 'account-balance' AS dept_slug, 'money-balance' AS slug, 'رصيد الأموال' AS name_ar, 'Money Balance' AS name_en, 0 AS requires_week, 1 AS sort_order
+  UNION ALL SELECT 'account-balance', 'purchase-balance', 'رصيد المشتريات', 'Purchase Balance', 0, 2
+  UNION ALL SELECT 'account-balance', 'available-balance', 'الرصيد المتاح', 'Available Balance', 0, 3
+  UNION ALL SELECT 'account-balance', 'withdrawal', 'السحب', 'Withdrawal', 0, 4
+  UNION ALL SELECT 'account-balance', 'deposit', 'الإيداع', 'Deposit', 0, 5
+  UNION ALL SELECT 'commissions', 'balance-commission', 'توازن', 'Balance Commission', 1, 6
+  UNION ALL SELECT 'commissions', 'direct-commission', 'عمولة مباشرة', 'Direct Commission', 1, 7
+  UNION ALL SELECT 'commissions', 'commission-promo', 'برومو', 'Promo', 1, 8
+  UNION ALL SELECT 'commissions', 'bonus', 'بونص', 'Bonus', 1, 9
+  UNION ALL SELECT 'commissions', 'other-commission', 'أخرى', 'Other', 1, 10
+  UNION ALL SELECT 'packages', 'buy-package', 'شراء باقة', 'Buy Package', 0, 11
+  UNION ALL SELECT 'packages', 'activate-package', 'تفعيل باقة', 'Activate Package', 0, 12
+  UNION ALL SELECT 'packages', 'renew-package', 'تجديد باقة', 'Renew Package', 0, 13
+  UNION ALL SELECT 'packages', 'package-issue', 'مشكلة في الباقة', 'Package Issue', 0, 14
+  UNION ALL SELECT 'packages', 'available-packages', 'الباقات المتاحة', 'Available Packages', 0, 15
+  UNION ALL SELECT 'promotions', 'promo', 'برومو', 'Promo', 0, 16
+  UNION ALL SELECT 'promotions', 'discount-code', 'كود خصم', 'Discount Code', 0, 17
+  UNION ALL SELECT 'promotions', 'reward', 'مكافأة', 'Reward', 0, 18
+  UNION ALL SELECT 'promotions', 'offer', 'عرض', 'Offer', 0, 19
+  UNION ALL SELECT 'payments', 'payment', 'الدفع', 'Payment', 0, 20
+  UNION ALL SELECT 'payments', 'payment-issue', 'عملية دفع', 'Payment Operation', 0, 21
+  UNION ALL SELECT 'payments', 'deduct-from-balance', 'خصم من الرصيد', 'Deduction from Balance', 0, 22
+  UNION ALL SELECT 'payments', 'online-payment', 'الدفع أونلاين', 'Online Payment', 0, 23
+  UNION ALL SELECT 'technical-support', 'website', 'مشكلة في الموقع', 'Website Issue', 0, 24
+  UNION ALL SELECT 'technical-support', 'account', 'مشكلة في الحساب', 'Account Issue', 0, 25
+  UNION ALL SELECT 'technical-support', 'login', 'مشكلة في تسجيل الدخول', 'Login Issue', 0, 26
+  UNION ALL SELECT 'technical-support', 'page', 'مشكلة في صفحة معينة', 'Specific Page Issue', 0, 27
+  UNION ALL SELECT 'technical-support', 'system-error', 'خطأ بالنظام', 'System Error', 0, 28
+  UNION ALL SELECT 'other', 'other', 'استفسار آخر', 'Other Inquiry', 0, 29
+) AS v
+INNER JOIN `support_departments` d ON d.slug = v.dept_slug
+ON DUPLICATE KEY UPDATE
+  `support_department_id` = VALUES(`support_department_id`),
+  `name_ar` = VALUES(`name_ar`),
+  `name_en` = VALUES(`name_en`),
+  `requires_week` = VALUES(`requires_week`),
+  `sort_order` = VALUES(`sort_order`),
+  `updated_at` = NOW();
+
+-- =========================================================
+-- 2026_09_11_010000_create_support_response_playbooks_table
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `support_response_playbooks` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `support_department_id` INT UNSIGNED DEFAULT NULL,
+  `support_subdepartment_id` INT UNSIGNED DEFAULT NULL,
+  `source_type` VARCHAR(20) NOT NULL DEFAULT 'legacy',
+  `title` VARCHAR(255) NOT NULL,
+  `trigger_keywords` TEXT DEFAULT NULL,
+  `response_template` LONGTEXT DEFAULT NULL,
+  `follow_up_template` LONGTEXT DEFAULT NULL,
+  `requires_week` TINYINT NOT NULL DEFAULT 0,
+  `auto_enabled` TINYINT NOT NULL DEFAULT 1,
+  `confidence_threshold` DECIMAL(5,2) NOT NULL DEFAULT 0.65,
+  `sample_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `last_refreshed_at` TIMESTAMP NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `support_response_playbooks_support_department_id_index` (`support_department_id`),
+  KEY `support_response_playbooks_support_subdepartment_id_index` (`support_subdepartment_id`),
+  KEY `support_response_playbooks_source_type_index` (`source_type`),
+  KEY `support_response_playbooks_requires_week_index` (`requires_week`),
+  KEY `support_response_playbooks_auto_enabled_index` (`auto_enabled`),
+  KEY `support_response_playbooks_source_type_auto_enabled_index` (`source_type`, `auto_enabled`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- صلاحيات الدعم (من الـ seeder، مش migration)
+INSERT IGNORE INTO `permissions` (`name`, `guard_name`, `created_at`, `updated_at`)
+VALUES
+('ادارة الدعم', 'web', NOW(), NOW()),
+('اعدادات الدعم', 'web', NOW(), NOW());
+
+-- =========================================================
+-- 2026_09_11_020000_add_auto_response_pending_to_support_tickets
+-- =========================================================
+
+ALTER TABLE `support_tickets`
+  ADD COLUMN `auto_response_pending` TINYINT NOT NULL DEFAULT 0 AFTER `auto_resolution`,
+  ADD COLUMN `auto_response_message_id` INT UNSIGNED DEFAULT NULL AFTER `auto_response_pending`,
+  ADD COLUMN `auto_response_processed_at` TIMESTAMP NULL DEFAULT NULL AFTER `auto_response_message_id`,
+  ADD INDEX `support_tickets_auto_response_pending_index` (`auto_response_pending`),
+  ADD INDEX `support_tickets_auto_response_message_id_index` (`auto_response_message_id`);
+
+-- =========================================================
+-- 2026_09_11_030000_create_payment_method_settings_table
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `payment_method_settings` (
+  `id` INT UNSIGNED NOT NULL,
+  `ec_enabled` TINYINT NOT NULL DEFAULT 1,
+  `fawaterk_enabled` TINYINT NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO `payment_method_settings`
+(`id`, `ec_enabled`, `fawaterk_enabled`, `updated_at`)
+VALUES
+(1, 1, 1, NOW());
+
+
+
+CREATE TABLE IF NOT EXISTS `payment_method_settings` (
+  `id` INT UNSIGNED NOT NULL,
+  `ec_enabled` TINYINT NOT NULL DEFAULT 1,
+  `fawaterk_enabled` TINYINT NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO `payment_method_settings`
+(`id`, `ec_enabled`, `fawaterk_enabled`, `updated_at`)
+VALUES
+(1, 1, 1, NOW());

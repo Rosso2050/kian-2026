@@ -1,0 +1,38 @@
+helpers.php
+- QuestionCategories
+
+Http/Controllers/AdminController.php
+
+==========================================
+web.php
+- saving
+- pc_annual_renew
+
+resources/lang/en/lang.php
+resources/lang/ar/lang.php
+
+resources/views/layouts/system/master.blade.php
+------------------------------------
+tb user_alerts
+
+
+
+
+Entities/User.php
+Entities/UserAlert
+Http/Controllers/UserAlertController.php
+
+public/system/js/custom_system.js
+
+resources/views/layouts/site/master.blade.php
+resources/views/system/user/index.blade.php
+resources/views/layouts/site/video.blade.php
+
+routes/web.php
+------------------------------------
+Http/Controllers/UserManagerController.php
+Http/Controllers/OrderController.php
+
+resources/views/system/shop/orders/items/items_table.blade.php
+
+routes/web.php

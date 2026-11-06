@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+RewriteCond %{REQUEST_URI} !(\.css|\.pdf|\.js|\.png|\.jpg|\.zip|\.sql|\.gif|\.ico|\.woff|\.woff2|\.eot|\.ttf|\.eot|\.svg|robots\.txt)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+
+RewriteCond %{REQUEST_URI} !^public
+RewriteRule ^(.*)$ public/$1 [L]
+
+</IfModule>

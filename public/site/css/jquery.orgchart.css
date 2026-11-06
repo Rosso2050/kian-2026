@@ -1,0 +1,303 @@
+div.orgChart {
+    padding: 20px;
+    overflow-x: auto;
+    border: 1px solid #fdf2c8
+}
+
+div.orgChart h2 {
+    margin: 0;
+    border-bottom: 2px solid #000;
+    border-bottom: none;
+    text-transform: capitalize;
+    color: #ffd700;
+    font-weight: 500 !important;
+    font-size: 15px !important;
+    line-height: 24px;
+    padding: 5px 0px;
+}
+
+div.orgChart ul {
+    list-style: none;
+    margin: 4px;
+    padding: 0;
+    font-size: .8em;
+    text-align: left
+}
+
+div.orgChart ul.stack, div.orgChart ul.stack ul {
+    text-align: center
+}
+
+div.orgChart table {
+    width: 100%
+}
+
+div.orgChart tr.lines td.line {
+    width: 1px;
+    height: 20px
+}
+
+div.orgChart tr.lines td.top {
+    border-top: 3px solid #525252
+}
+
+div.orgChart tr.lines td.left {
+    border-right: 2px solid #525252
+}
+
+div.orgChart tr.lines td.right {
+    border-left: 2px solid #525252
+}
+
+div.orgChart td {
+    text-align: center;
+    vertical-align: top;
+    padding: 0 2px
+}
+
+div.orgChart div.node {
+    cursor: pointer;
+    border: 1px solid #000000;
+    display: inline-block;
+    padding: 0;
+    width: 150px;
+    height: auto;
+    background-color: #353535;
+    line-height: 1.3em;
+    border-radius: 20px 0px 20px 0px;
+}
+
+div.orgChart div.node h2 a {
+    display: block;
+    padding: 10px
+}
+
+div.orgChart div.hasChildren {
+    background-color: #000000;
+}
+
+div.orgChart.interactive div.hasChildren {
+    cursor: pointer
+}
+
+div.orgChart div.node.hover {
+    background-color: #000;
+}
+
+.node.diamond, h2.diamond {
+    background-color: #000000 !important;
+}
+
+.node.silver, h2.silver {
+    background-color: #8e8d8d !important
+}
+
+.node.gold, h2.gold {
+    background-color: #584800 !important
+}
+
+.node.bronze, h2.bronze {
+    background-color: #715858 !important
+}
+
+tfoot {
+    font-weight: 700
+}
+
+.has-error .validation-box {
+    background: #f37976
+}
+
+.has-error .validation-box::before {
+    border-color: transparent #f37976 transparent transparent
+}
+
+.header-stats h5 {
+    text-transform: uppercase;
+    margin-bottom: 15px
+}
+
+.header-buttons a.btn {
+    background: #1a1919;
+    color: #525252
+}
+
+.modal-dialog .modal-content {
+    box-shadow: none;
+    border-radius: 0;
+    background: #f6f6f6
+}
+
+.modal-content label {
+    font-weight: 400;
+    font-size: 12px
+}
+
+.modal-content .modal-title {
+    text-transform: uppercase;
+    color: #585858;
+    font-size: 14px
+}
+
+.modal-content .modal-body {
+    padding: 20px 30px
+}
+
+.modal-representation {
+    background: #eeeded;
+    text-align: center;
+    padding: 30px 0
+}
+
+.modal-representation i {
+    font-size: 20px;
+    color: #585858;
+    margin-right: 30px;
+    position: relative;
+    top: -10px
+}
+
+.modal-representation i.big {
+    font-size: 48px;
+    color: #1a1919;
+    top: 0
+}
+
+.modal-content .form-control {
+    font-size: 12px;
+    height: 40px;
+    background: #fff;
+    box-shadow: inset rgba(255, 210, 40, .55) 0 0 1px;
+    border: 1px #ededed solid
+}
+
+div.orgChart h2 span {
+    color: #fff;
+    font-size: 14px;
+    display: inline-block
+}
+
+.dashboard-table select {
+    font-size: 12px
+}
+
+#main-footer #social-icons a {
+    padding: 2px !important
+}
+
+.filter-table {
+    padding: 10px;
+    background: #dff0d8;
+    width: 100%;
+    font-size: 12px
+}
+
+.filter-table input {
+    font-size: 12px;
+    height: 40px;
+    background: #fff;
+    box-shadow: inset rgba(255, 210, 40, .55) 0 0 1px;
+    border: 1px #ededed solid;
+    padding: 0 10px
+}
+
+body.auth {
+    padding-top: 0
+}
+
+.dashboard .dashboard-header .header-content .header-stats {
+    margin-bottom: 30px
+}
+
+hr {
+    margin-top: 15px;
+    margin-bottom: 10px;
+    border-top-color: #d2d2d2
+}
+
+.input-center {
+    text-align: center
+}
+
+#nav-cart .dropdown-menu {
+    width: 300px
+}
+
+#main {
+    min-height: 400px
+}
+
+.main-image {
+    padding-bottom: 43px;
+    background: #ececec;
+    border: 1px solid #e0e0e0
+}
+
+.magnify {
+    position: relative;
+    display: block
+}
+
+.homepage #homepage-carousel .item {
+    max-height: none
+}
+
+#homepage-carousel { /* background:#000 */
+}
+
+@media (max-width: 766px) {
+
+
+    .dropdown-menu .sub-menu {
+        position: static !important;
+        background: #ececec
+    }
+
+    #shop-categories li {
+        position: static
+    }
+    div.orgChart h2 {
+        margin: 0;
+        border-bottom: 2px solid #000;
+        border-bottom: none;
+        text-transform: capitalize;
+        color: #ffd700;
+        font-weight: 300!important;
+        font-size: 10px!important;
+        line-height: 17px;
+        padding: 3px 0px;
+    }
+    div.orgChart h2 span {
+        color: #fff;
+        font-size: 10px;
+        display: inline-block;
+    }
+    div.orgChart div.node {
+        width: 100px;
+    }
+    div.orgChart div.node h2 a {
+        color: #000000!important;
+        font-weight: 500;
+        padding: 2px;
+    }
+}
+
+@media (min-width: 766px) {
+    #homepage-carousel {
+        min-height: 400px
+    }
+}
+
+@media (min-width: 992px) {
+    #homepage-carousel {
+        min-height: 600px
+    }
+}
+
+@media (min-width: 766px) and (max-width: 992px) {
+    .navbar-default #main-menu li a {
+        font-size: 14px;
+        padding-left: 10px;
+        padding-right: 10px
+    }
+}

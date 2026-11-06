@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4a843"/>
+      <stop offset="50%" stop-color="#f5d379"/>
+      <stop offset="100%" stop-color="#b08426"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#4338ca" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="600" fill="url(#bgGrad)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+
+  <!-- Subtle framing -->
+  <rect x="24" y="24" width="552" height="552" rx="16" fill="none" stroke="rgba(212, 168, 67, 0.25)" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <rect x="36" y="36" width="528" height="528" rx="12" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1"/>
+
+  <!-- Center Emblem -->
+  <g transform="translate(300, 240)">
+    <!-- Outer decorative ring -->
+    <circle cx="0" cy="0" r="95" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.4"/>
+    <circle cx="0" cy="0" r="85" fill="rgba(15, 23, 42, 0.7)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
+
+    <!-- Diamond crest -->
+    <polygon points="0,-60 52,0 0,60 -52,0" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <polygon points="0,-45 39,0 0,45 -39,0" fill="rgba(67, 56, 202, 0.15)" stroke="url(#goldGrad)" stroke-width="1" opacity="0.7"/>
+
+    <!-- KIAN Monogram -->
+    <text x="0" y="9" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="4">KIAN</text>
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="300" y="390" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="700" fill="#f8fafc" text-anchor="middle" letter-spacing="2">KIAN OFFICIAL STORE</text>
+  <text x="300" y="420" font-family="'Cairo', 'Inter', sans-serif" font-size="15" font-weight="600" fill="#d4a843" text-anchor="middle" letter-spacing="1">كيان — فخامة التجارة الذكية</text>
+  <text x="300" y="450" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="middle" letter-spacing="3">CREED ORGANIZATION • PREMIUM QUALITY</text>
+</svg>

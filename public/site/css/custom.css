@@ -1,0 +1,93 @@
+.table > tbody > tr > td, .table > tbody > tr > th, .table > tfoot > tr > td, .table > tfoot > tr > th, .table > thead > tr > td, .table > thead > tr > th {
+    padding: 5px;
+}
+
+.pagination > li:first-child > a, .pagination > li:first-child > span, .pagination > li:last-child > a, .pagination > li:last-child > span {
+    width: auto;
+}
+
+.nav-tabs > li > a.active, .nav-tabs > li > a:hover {
+    background-color: #000000;
+    color: white;
+}
+
+.dt-buttons {
+    width: 30vw;
+    margin-bottom: -2vw;
+    margin-top: 2vw;
+}
+
+.buttons-html5 {
+    background-color: grey;
+    color: #fff;
+    border-radius: 3px;
+    border: 2px solid black;
+}
+
+div.dataTables_wrapper div.dataTables_filter label {
+    color: #000;
+}
+
+div.dataTables_wrapper div.dataTables_filter input {
+    border: 2px solid;
+}
+
+.nav-link {
+    font-weight: 600;
+}
+
+@media screen and (max-width: 425px) {
+    .buttons-copy, .buttons-csv, .buttons-pdf, .buttons-print {
+        display: none;
+    }
+
+    #responsive-nav-button {
+
+        color: #c3912f;
+    }
+
+    #header-top .header-link a {
+        color: black !important;
+    }
+
+}
+
+.active_attribute {
+    /*-webkit-box-shadow: 0 1px 3px rgb(247 0 0);*/
+    padding: 3px;
+    border: 2px solid red;
+}
+
+.active_attribute a {
+    height: 25px !important;
+}
+
+.filter-color-list li {
+    width: 30px;
+    height: 35px;
+    padding: 3px;
+}
+
+div.orgChart.interactive .inactive {
+    background-color: grey;
+}
+
+div.orgChart.interactive .inactive:hover {
+    background-color: grey;
+}
+
+.dtp-select-day {
+    color: #000;
+}
+
+.select2-selection__rendered {
+    line-height: 31px !important;
+}
+
+.select2-container .select2-selection--single {
+    height: 35px !important;
+}
+
+.select2-selection__arrow {
+    height: 34px !important;
+}
