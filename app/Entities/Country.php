@@ -39,6 +39,16 @@ class Country extends Model
         return $this->hasMany(City::class, 'country_id');
     }
 
+    public function states()
+    {
+        return $this->hasMany(State::class, 'country_id');
+    }
+
+    public function governorates()
+    {
+        return $this->hasMany(State::class, 'country_id');
+    }
+
     public function countryGroup()
     {
         return $this->belongsTo(CountryGroup::class, 'country_group_id');

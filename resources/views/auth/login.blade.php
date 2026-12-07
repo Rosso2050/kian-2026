@@ -3,6 +3,22 @@
 
 @section('styles')
 <style>
+    :root {
+        --kian-accent-gold: var(--kian-gold, #D4A843);
+        --kian-accent-gold-dark: var(--kian-gold-hover, #B8862B);
+        --kian-accent-teal: var(--kian-teal, #0D9488);
+        --kian-text-primary: var(--kian-text-main, #111827);
+        --kian-transition: var(--kian-transition-fast, 0.2s ease);
+    }
+    html[data-theme="dark"],
+    html.dark-mode,
+    body.dark-mode {
+        --kian-accent-gold: #D4A843;
+        --kian-accent-gold-dark: #B8862B;
+        --kian-accent-teal: #14B8A6;
+        --kian-text-primary: #F9FAFB;
+    }
+
     .kian-auth-page {
         padding: 40px 0 70px;
         background: var(--kian-bg);
@@ -233,24 +249,48 @@
     .kian-submit-btn {
         width: 100%;
         height: 50px;
-        background: linear-gradient(135deg, var(--kian-accent-gold) 0%, var(--kian-accent-gold-dark) 100%);
-        color: #111827;
+        background: linear-gradient(135deg, var(--kian-gold, #D4A843) 0%, var(--kian-gold-hover, #B8862B) 100%);
+        color: #FFFFFF !important;
         font-weight: 800;
         font-size: 15px;
         border: none;
-        border-radius: var(--kian-radius-md);
+        border-radius: var(--kian-radius-md, 10px);
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
         cursor: pointer;
-        box-shadow: 0 4px 14px rgba(197, 155, 39, 0.28);
-        transition: all var(--kian-transition);
+        box-shadow: 0 4px 14px rgba(212, 168, 67, 0.28);
+        transition: all var(--kian-transition-fast, 0.2s ease);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        text-decoration: none !important;
     }
     .kian-submit-btn:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(197, 155, 39, 0.38);
-        color: #000;
+        box-shadow: 0 6px 20px rgba(212, 168, 67, 0.45);
+        background: linear-gradient(135deg, #E6BA54 0%, #C29633 100%);
+        color: #FFFFFF !important;
+    }
+    .kian-submit-btn *,
+    .kian-submit-btn:hover * {
+        color: #FFFFFF !important;
+    }
+
+    /* Dark Mode Contrast Guarantee */
+    html[data-theme="dark"] .kian-submit-btn,
+    html.dark-mode .kian-submit-btn,
+    body.dark-mode .kian-submit-btn {
+        background: linear-gradient(135deg, #D4A843 0%, #B8862B 100%) !important;
+        color: #FFFFFF !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+        box-shadow: 0 4px 16px rgba(212, 168, 67, 0.35) !important;
+    }
+    html[data-theme="dark"] .kian-submit-btn:hover,
+    html.dark-mode .kian-submit-btn:hover,
+    body.dark-mode .kian-submit-btn:hover {
+        background: linear-gradient(135deg, #E6BA54 0%, #C29633 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 22px rgba(212, 168, 67, 0.5) !important;
     }
     .kian-register-btn {
         width: 100%;

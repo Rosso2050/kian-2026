@@ -184,41 +184,8 @@
         }
     }
 
-    // 6. Mobile Drawer Toggler & Submenu Accordion
+    // 6. Mobile Drawer Accordion & Helpers (Toggle handled centrally in custom.js to avoid duplicate cancellation)
     function initMobileMenu() {
-        var togglers = document.querySelectorAll('.mobile-menu-toggler');
-        var overlay = document.querySelector('.mobile-menu-overlay');
-        var closeBtn = document.querySelector('.mobile-menu-close');
-
-        togglers.forEach(function (btn) {
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                document.body.classList.toggle('mmenu-active');
-            });
-        });
-
-        if (overlay) {
-            overlay.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.body.classList.remove('mmenu-active');
-            });
-        }
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.body.classList.remove('mmenu-active');
-            });
-        }
-
-        // Handle Escape key to close mobile menu
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && document.body.classList.contains('mmenu-active')) {
-                document.body.classList.remove('mmenu-active');
-            }
-        });
-
         // Mobile menu category submenu toggle
         document.querySelectorAll('.mobile-menu li > a').forEach(function (link) {
             var sub = link.nextElementSibling;

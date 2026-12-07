@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="{{url('site')}}/css/sweetalert2.css"/>
     <link rel="stylesheet" type="text/css" href="{{asset('site/css/auth.css').'?'.VERSION}}">
     <link rel="stylesheet" href="{{url('site')}}/css/font-awesome.min.css">
-    <link rel="stylesheet" href="{{asset('site/css/kian-design-system.css')}}">
+    <link rel="stylesheet" href="{{asset('site/css/kian-design-system.css')}}?v={{VERSION}}.8">
 
     <style>
         .item-image-hover {
@@ -122,16 +122,21 @@
 </div>
 <!-- End .page-wrapper -->
 
-<div class="loading-overlay" style="text-align: center">
-    <img style="margin: auto;" src="{{asset('site/images/animated_logo.gif')}}">
-    {{--<video autoplay muted loop>--}}
-    {{--<source src="{{asset('site/images/animated_logo.mp4')}}">--}}
-    {{--</video>--}}
-    {{--<div class="bounce-loader">--}}
-    {{--<div class="bounce1"></div>--}}
-    {{--<div class="bounce2"></div>--}}
-    {{--<div class="bounce3"></div>--}}
-    {{--</div>--}}
+<div class="loading-overlay kian-page-preloader" id="kianPagePreloader">
+    <div class="kian-loading-card">
+        <div class="kian-loader-orbit">
+            <div class="kian-loader-ring"></div>
+            <div class="kian-loader-ring-inner"></div>
+            <div class="kian-loader-core">
+                <img src="{{ url('site/images/icon.png') }}" alt="KIAN" onerror="this.onerror=null; this.src='{{ asset('site/images/logo5.png') }}';">
+            </div>
+        </div>
+        <h4 class="kian-loading-title">@lang('lang.support_loading')</h4>
+        <p class="kian-loading-text">@lang('lang.Please wait')</p>
+        <div class="kian-loader-progress">
+            <div class="kian-loader-progress-bar"></div>
+        </div>
+    </div>
 </div>
 
 <div class="mobile-menu-overlay"></div>
@@ -160,7 +165,7 @@
                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                     </svg>
                 </button>
-                <span class="font-weight-bold" style="font-size: 13px;">المظهر / Theme</span>
+                <span class="font-weight-bold" style="font-size: 13px;">@lang('lang.appearance')</span>
             </div>
             @if(app()->getLocale() == 'ar')
                 <a href="{{ LaravelLocalization::getLocalizedURL('en') }}" class="kian-pill-select" style="font-size: 11px;">English</a>
@@ -178,14 +183,19 @@
             <span class="font-weight-bold" style="font-size: 12.5px;"><i class="fa fa-globe mr-1" style="color: var(--kian-gold);"></i> @lang('lang.country'):</span>
             <div class="dropdown d-inline-block">
                 <button class="kian-pill-select dropdown-toggle" type="button" id="mobileDrawerCountryDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="font-size: 11.5px; padding: 4px 10px;">
+                    <span style="font-size: 13px; margin-inline-end: 2px;">{{ country_group_flag($mCurrentGroup) }}</span>
                     <span>{{ $mCurrentGroup ? (app()->getLocale() == 'ar' ? $mCurrentGroup->name_ar : $mCurrentGroup->name_en) : 'Egypt' }}</span>
                     <strong class="ml-1" style="color: #FBBF24;">({{ current_currency_code() }})</strong>
                 </button>
-                <div class="dropdown-menu dropdown-menu-right kian-dropdown-menu" aria-labelledby="mobileDrawerCountryDropdown" style="min-width: 180px;">
+                <div class="dropdown-menu dropdown-menu-right kian-dropdown-menu" aria-labelledby="mobileDrawerCountryDropdown" style="min-width: 220px; max-height: 320px; overflow-y: auto;">
                     @foreach($mActiveGroups as $grp)
-                        <a class="dropdown-item kian-dropdown-link {{ ($mCurrentGroup && $mCurrentGroup->id == $grp->id) ? 'font-weight-bold text-warning' : '' }}" href="{{ route('set.country_group', $grp->id) }}">
-                            <span>{{ app()->getLocale() == 'ar' ? $grp->name_ar : $grp->name_en }}</span>
-                            <span class="badge badge-secondary ml-2">{{ $grp->currency_code }}</span>
+                        @php $mIsSelected = ($mCurrentGroup && $mCurrentGroup->id == $grp->id); @endphp
+                        <a class="dropdown-item kian-dropdown-link d-flex align-items-center justify-content-between {{ $mIsSelected ? 'font-weight-bold text-warning' : '' }}" href="{{ route('set.country_group', $grp->id) }}" style="padding: 8px 12px;">
+                            <span class="d-flex align-items-center" style="gap: 6px;">
+                                <span style="font-size: 15px;">{{ country_group_flag($grp) }}</span>
+                                <span>{{ app()->getLocale() == 'ar' ? $grp->name_ar : $grp->name_en }}</span>
+                            </span>
+                            <span class="badge {{ $mIsSelected ? 'badge-warning text-dark font-weight-bold' : 'badge-secondary' }}" style="font-size: 10px;">{{ $grp->currency_code }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -197,7 +207,7 @@
                 <div class="font-weight-bold mb-1" style="color: var(--kian-text-main); font-size: 15px;">
                     {{ mb_strtoupper(\Illuminate\Support\Str::limit($user->fullname, 18, '..')) }}
                 </div>
-                <button type="button" class="btn btn-sm click_to_copy" data-clipboard-text="{{ $user->ref_id }}" style="background: var(--kian-gold); color: #111827; font-weight: 700; border-radius: var(--kian-radius-full); font-size: 12px; padding: 3px 12px; border: none;">
+                <button type="button" class="btn btn-sm click_to_copy kian-btn-gold" data-clipboard-text="{{ $user->ref_id }}" style="border-radius: var(--kian-radius-full); font-size: 12px; padding: 3px 12px; border: none;">
                     <i class="fa fa-copy mr-1"></i> IR: {{ $user->ref_id }}
                 </button>
             </div>
@@ -206,7 +216,7 @@
                 <a href="{{ route('login') }}" class="btn btn-block font-weight-bold py-2" style="background: var(--kian-surface-soft); border: 1px solid var(--kian-border); color: var(--kian-text-main); border-radius: var(--kian-radius-md); font-size: 13px;">
                     <i class="fa fa-sign-in-alt mr-1"></i> @lang('lang.login')
                 </a>
-                <a href="{{ route('register') }}" class="btn btn-block font-weight-bold py-2 mt-0" style="background: var(--kian-gold); color: #111827; border: 1px solid var(--kian-gold); font-weight: 700; border-radius: var(--kian-radius-md); font-size: 13px;">
+                <a href="{{ route('register') }}" class="btn btn-block font-weight-bold py-2 mt-0 kian-btn-gold" style="border-radius: var(--kian-radius-md); font-size: 13px;">
                     <i class="fa fa-user-plus mr-1"></i> @lang('lang.SignUp')
                 </a>
             </div>
@@ -215,10 +225,14 @@
         <nav class="mobile-nav">
             <ul class="mobile-menu">
                 <li><a href="{{ route('home') }}"><i class="fa fa-home mr-2 text-warning"></i> @lang('lang.home')</a></li>
-                <li><a href="{{ route('shop.index') }}"><i class="fa fa-th mr-2 text-warning"></i> @lang('lang.shop') (جميع المنتجات)</a></li>
+                <li><a href="{{ route('shop.index') }}"><i class="fa fa-th mr-2 text-warning"></i> @lang('lang.shop') (@lang('lang.all_products'))</a></li>
                 <li>
                     <?php
-                    $mobileCats = \App\Entities\Category::where('status', 1)->where('id', '!=', 8)->whereHas('products')->get(['id', 'name']);
+                    $mobileCatsQuery = \App\Entities\Category::where('status', 1)->whereHas('products');
+                    if (is_null($user)) {
+                        $mobileCatsQuery->where('id', '!=', 8);
+                    }
+                    $mobileCats = $mobileCatsQuery->get(['id', 'name']);
                     ?>
                     <a href="#"><i class="fa fa-layer-group mr-2 text-warning"></i> @lang('lang.categories')</a>
                     <ul>
@@ -227,7 +241,7 @@
                         @endforeach
                     </ul>
                 </li>
-                <li><a href="{{ route('followers.create') }}"><i class="fa fa-rocket mr-2 text-warning"></i> ابدأ معنا</a></li>
+                <li><a href="{{ route('followers.create') }}"><i class="fa fa-rocket mr-2 text-warning"></i> @lang('lang.start_with_us')</a></li>
                 <li><a href="{{ route('about') }}"><i class="fa fa-info-circle mr-2 text-warning"></i> @lang('lang.About Us')</a></li>
                 <li><a href="{{ route('contact') }}"><i class="fa fa-headset mr-2 text-warning"></i> @lang('lang.support_center')</a></li>
 
@@ -397,10 +411,17 @@
 <script src="{{asset('site-new')}}/assets/js/main.min.js"></script>
 <script src="{{url('site')}}/js/sweetalert2.all.min.js"></script>
 <script src="{{url('site')}}/js/plugins/select2.min.js"></script>
-<script src="{{url('site')}}/custom.js?v=2.37"></script>
+<script src="{{url('site')}}/custom.js?v=2.51"></script>
 @yield('scripts')
 <script>
 
+
+    $(window).on('load', function () {
+        loading_off();
+    });
+    window.addEventListener('pageshow', function (e) {
+        loading_off();
+    });
 
     $(window).bind('beforeunload', function () {
         loading_on();
@@ -478,7 +499,7 @@
 @endif
 
 <script src="{{url('site')}}/js/app.js"></script>
-<script src="{{asset('site/js/kian-theme.js')}}"></script>
+<script src="{{asset('site/js/kian-theme.js')}}?v={{VERSION}}.6"></script>
 
 </body>
 

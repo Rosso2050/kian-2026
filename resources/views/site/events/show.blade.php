@@ -94,7 +94,7 @@
                                         </div>
                                     @endif
 
-                                    <button type="submit" class="btn btn-success btn-block">@lang('lang.register_now')</button>
+                                    <button type="submit" class="kian-submit-btn">@lang('lang.register_now')</button>
                                 </form>
                             @else
                                 <div class="alert alert-warning">

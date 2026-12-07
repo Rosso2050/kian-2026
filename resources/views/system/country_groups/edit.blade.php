@@ -90,16 +90,51 @@
                         <h6 class="font-weight-bold text-primary mb-3"><i class="fa fa-toggle-on mr-1"></i> خيارات التفعيل</h6>
 
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-2">
                                 <div class="custom-control custom-switch">
                                     <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1" {{ old('is_active', $group->is_active) ? 'checked' : '' }}>
                                     <label class="custom-control-label font-weight-bold" for="is_active">تفعيل المجموعة في النظام</label>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-2">
                                 <div class="custom-control custom-switch">
                                     <input type="checkbox" class="custom-control-input" id="registration_open" name="registration_open" value="1" {{ old('registration_open', $group->registration_open) ? 'checked' : '' }}>
                                     <label class="custom-control-label font-weight-bold" for="registration_open">فتح تسجيل الأعضاء الجدد</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <h6 class="font-weight-bold text-primary mb-3"><i class="fa fa-shield-alt mr-1"></i> متطلبات تنشيط المستخدمين والتحويلات المالية</h6>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3">
+                                <div class="card border p-3 h-100 bg-light" style="border-radius: 10px;">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="require_voice_recording" name="require_voice_recording" value="1" {{ old('require_voice_recording', $group->require_voice_recording) ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold text-dark" for="require_voice_recording">
+                                            <i class="fa fa-microphone text-info mr-1"></i> اشتراط التسجيل الصوتي
+                                        </label>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">
+                                        عند التفعيل (ON): يشترط إتمام العضو للتسجيل الصوتي لتنشيط حسابه وإمكانية تحويل الأموال.<br>
+                                        عند الإيقاف (OFF): يتم التنشيط والتحويل دون الحاجة لتسجيل صوتي.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card border p-3 h-100 bg-light" style="border-radius: 10px;">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="require_contract_upload" name="require_contract_upload" value="1" {{ old('require_contract_upload', $group->require_contract_upload) ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold text-dark" for="require_contract_upload">
+                                            <i class="fa fa-file-contract text-warning mr-1"></i> اشتراط رفع العقود
+                                        </label>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">
+                                        عند التفعيل (ON): يشترط رفع واستلام العقد المعتمد لتنشيط الحساب وإمكانية تحويل الأموال.<br>
+                                        عند الإيقاف (OFF): يتم التنشيط والتحويل دون الحاجة لرفع عقد.
+                                    </small>
                                 </div>
                             </div>
                         </div>

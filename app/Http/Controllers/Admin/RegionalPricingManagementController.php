@@ -38,11 +38,11 @@ class RegionalPricingManagementController extends Controller
         $selectedGroup = $this->countryGroupService->findGroupById((int)$selectedGroupId)
             ?: $this->countryGroupService->getDefaultGroup();
 
-        $categories = Category::all();
+        $categories = Category::where('id', '>', 0)->get();
         $selectedCatId = $request->get('cat_id');
 
         $query = Product::where('hide', 0);
-        if ($selectedCatId) {
+        if ($selectedCatId !== null && $selectedCatId !== '') {
             $query->where('product_cat', $selectedCatId);
         }
 
@@ -54,9 +54,9 @@ class RegionalPricingManagementController extends Controller
             });
         }
 
-        $products = $query->with(['groupPricings' => function ($q) use ($selectedGroup) {
+        $products = $query->with(['category', 'groupPricings' => function ($q) use ($selectedGroup) {
             $q->where('country_group_id', $selectedGroup->id);
-        }])->paginate(30);
+        }])->orderByDesc('id')->paginate(30);
 
         return view('system.regional_pricing.index', compact('products', 'groups', 'selectedGroup', 'categories', 'selectedCatId'));
     }
@@ -66,7 +66,7 @@ class RegionalPricingManagementController extends Controller
      */
     public function edit($productId, $groupId)
     {
-        $product = Product::findOrFail($productId);
+        $product = Product::with('category')->findOrFail($productId);
         $group = CountryGroup::findOrFail($groupId);
         $pricing = $this->regionalPricingService->getPricing($product, $group);
 

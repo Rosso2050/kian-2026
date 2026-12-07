@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Entities\Category;
+use App\Entities\City;
 use App\Entities\Country;
+use App\Entities\State;
 use App\Entities\Image;
 use App\Entities\MobileVerification;
 use App\Entities\Notification;
@@ -45,10 +47,62 @@ class ToolsController extends Controller
 
     }
 
+    public function get_governorates()
+    {
+        $countryId = request('country_id') ?? request('id');
+        if (!$countryId) {
+            $countryId = 59;
+        }
+        $states = State::where('country_id', $countryId)->get();
+        if ($states->isEmpty() && (int)$countryId !== 59) {
+            $country = Country::find($countryId);
+            if ($country) {
+                $st = State::create([
+                    'country_id' => $country->id,
+                    'name' => $country->name_ar ?: ($country->name_en ?: 'دولة'),
+                    'name_en' => $country->name_en ?: ($country->name_ar ?: 'Country'),
+                ]);
+                $states = collect([$st]);
+            }
+        }
+        return response()->json($states);
+    }
+
     public function get_cities()
     {
-        $country = Country::find($_GET['id']);
-        return json_encode($country->cities);
+        $countryId = request('country_id') ?? request('id');
+        $govId = request('governorate_id') ?? request('state_id');
+
+        $query = City::query();
+        if ($countryId) {
+            $query->where('country_id', $countryId);
+            if ((int)$countryId !== 59) {
+                $query->whereNotNull('state_id');
+            }
+        }
+        if ($govId) {
+            $query->where(function ($q) use ($govId) {
+                $q->where('state_id', $govId)->orWhere('id', $govId);
+            });
+        }
+
+        $cities = $query->get();
+
+        if ($cities->isEmpty() && $countryId && (int)$countryId !== 59) {
+            $country = Country::find($countryId);
+            if ($country) {
+                $state = State::where('country_id', $countryId)->first();
+                $ct = City::create([
+                    'country_id' => $country->id,
+                    'state_id' => $state ? $state->id : null,
+                    'name_ar' => $country->name_ar ?: ($country->name_en ?: 'دولة'),
+                    'name_en' => $country->name_en ?: ($country->name_ar ?: 'Country'),
+                ]);
+                $cities = collect([$ct]);
+            }
+        }
+
+        return response()->json($cities);
     }
 	
     public function privacy_policy()

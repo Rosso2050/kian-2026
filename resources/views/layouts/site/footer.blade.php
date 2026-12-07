@@ -16,8 +16,8 @@
                         <i class="fa fa-shield-alt"></i>
                     </div>
                     <div>
-                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">منتجات أصلية 100%</h6>
-                        <p class="mb-0 text-muted" style="font-size: 12px;">جودة مضمونة ومعتمدة رسمياً</p>
+                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">@lang('lang.footer_feat_1_title')</h6>
+                        <p class="mb-0 text-muted" style="font-size: 12px;">@lang('lang.footer_feat_1_desc')</p>
                     </div>
                 </div>
             </div>
@@ -28,8 +28,8 @@
                         <i class="fa fa-truck-fast fa-truck"></i>
                     </div>
                     <div>
-                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">شحن سريع وموثوق</h6>
-                        <p class="mb-0 text-muted" style="font-size: 12px;">تغطية لجميع المحافظات والدول</p>
+                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">@lang('lang.footer_feat_2_title')</h6>
+                        <p class="mb-0 text-muted" style="font-size: 12px;">@lang('lang.footer_feat_2_desc')</p>
                     </div>
                 </div>
             </div>
@@ -40,8 +40,8 @@
                         <i class="fa fa-lock"></i>
                     </div>
                     <div>
-                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">دفع إلكتروني آمن</h6>
-                        <p class="mb-0 text-muted" style="font-size: 12px;">بوابات مشفرة ومحافظ رقمية</p>
+                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">@lang('lang.footer_feat_3_title')</h6>
+                        <p class="mb-0 text-muted" style="font-size: 12px;">@lang('lang.footer_feat_3_desc')</p>
                     </div>
                 </div>
             </div>
@@ -52,8 +52,8 @@
                         <i class="fa fa-headset"></i>
                     </div>
                     <div>
-                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">دعم فني واستشارات</h6>
-                        <p class="mb-0 text-muted" style="font-size: 12px;">فريق دعم متاح لمساعدتك</p>
+                        <h6 class="mb-1 font-weight-bold" style="color: var(--kian-footer-heading); font-size: 14px;">@lang('lang.footer_feat_4_title')</h6>
+                        <p class="mb-0 text-muted" style="font-size: 12px;">@lang('lang.footer_feat_4_desc')</p>
                     </div>
                 </div>
             </div>
@@ -67,7 +67,7 @@
                     <img src="{{ url('site/images/logo-white.png') }}" alt="KIAN" style="width: 160px; height: auto;">
                 </a>
                 <p class="mb-3" style="font-size: 14px; line-height: 1.7; color: var(--kian-footer-text);">
-                    كيان — منصة التجارة والتسويق الرائدة. نقدم تشكيلة راقية من المنتجات الاستهلاكية، الملابس العصرية، المكملات الغذائية، وباقات الأعمال الحصرية.
+                    @lang('lang.footer_about_text')
                 </p>
                 <div class="d-flex align-items-center" style="gap: 10px;">
                     <a href="https://www.facebook.com/kian.organization1" target="_blank" class="kian-theme-toggle" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #fff;" title="Facebook">
@@ -83,7 +83,7 @@
             <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
                 <h4>@lang('lang.categories')</h4>
                 <ul class="kian-footer-links">
-                    <li><a href="{{ route('shop.index') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.shop') (جميع المنتجات)</a></li>
+                    <li><a href="{{ route('shop.index') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.shop') (@lang('lang.all_products'))</a></li>
                     @foreach($cats->take(5) as $cat)
                         <li><a href="{{ route('category.show', $cat->id) }}"><i class="fa fa-angle-left ml-2 text-warning"></i> {{ getDataOfLang($cat->name) }}</a></li>
                     @endforeach
@@ -95,21 +95,21 @@
 
             {{-- Quick Links --}}
             <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
-                <h4>روابط تهمك</h4>
+                <h4>@lang('lang.quick_links')</h4>
                 <ul class="kian-footer-links">
                     <li><a href="{{ route('about') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.About Us')</a></li>
-                    <li><a href="{{ route('followers.create') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> ابدأ معنا</a></li>
+                    <li><a href="{{ route('followers.create') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.start_with_us')</a></li>
                     <li><a href="{{ route('contact') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.support_center')</a></li>
-                    <li><a href="{{ route('privacy_policy') }}" target="_blank"><i class="fa fa-angle-left ml-2 text-warning"></i> سياسة الخصوصية</a></li>
+                    <li><a href="{{ route('privacy_policy') }}" target="_blank"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.privacy_policy')</a></li>
                     @if(is_null($user))
-                        <li><a href="{{ route('login') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> تسجيل الدخول</a></li>
+                        <li><a href="{{ route('login') }}"><i class="fa fa-angle-left ml-2 text-warning"></i> @lang('lang.login')</a></li>
                     @endif
                 </ul>
             </div>
 
             {{-- Contact info --}}
             <div class="col-lg-3 col-md-6">
-                <h4>تواصل معنا</h4>
+                <h4>@lang('lang.contact_us')</h4>
                 <ul class="kian-footer-links">
                     <li class="d-flex align-items-center" style="gap: 10px;">
                         <i class="fa fa-envelope text-warning"></i>
@@ -121,11 +121,11 @@
                     </li>
                     <li class="d-flex align-items-center" style="gap: 10px;">
                         <i class="fa fa-map-marker-alt text-warning"></i>
-                        <span>جمهورية مصر العربية & دول الشرق الأوسط</span>
+                        <span>@lang('lang.footer_coverage_region')</span>
                     </li>
                 </ul>
                 <div class="mt-3 pt-2">
-                    <span class="d-block mb-2 text-muted" style="font-size: 12px;">وسائل الدفع المقبولة:</span>
+                    <span class="d-block mb-2 text-muted" style="font-size: 12px;">@lang('lang.accepted_payment_methods')</span>
                     <img src="{{ url('site-new/assets/images/white-banks.png') }}" alt="Payment Gateways" style="max-height: 40px; opacity: 0.85;">
                 </div>
             </div>
@@ -134,12 +134,12 @@
         {{-- Bottom Copyright --}}
         <div class="kian-footer-bottom">
             <div>
-                © {{ date('Y') }} <strong>KIAN Ltd.</strong> Creed Organization. جميع الحقوق محفوظة.
+                © {{ date('Y') }} <strong>KIAN Ltd.</strong> Creed Organization. @lang('lang.all_rights_reserved')
             </div>
             <div class="d-flex align-items-center" style="gap: 16px;">
-                <span class="text-muted">المنطقة المالية: <strong style="color:var(--kian-accent);">{{ current_currency_code() }}</strong></span>
+                <span class="text-muted">@lang('lang.financial_zone') <strong style="color:var(--kian-accent);">{{ current_currency_code() }}</strong></span>
                 <span class="text-muted">|</span>
-                <a href="{{ route('privacy_policy') }}" class="text-muted">الشروط والأحكام</a>
+                <a href="{{ route('privacy_policy') }}" class="text-muted">@lang('lang.terms_and_conditions')</a>
             </div>
         </div>
     </div>

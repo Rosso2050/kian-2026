@@ -32,6 +32,7 @@
                 <th>@lang('lang.mobile')</th>
                 <th>@lang('lang.age')</th>
                 <th>@lang('lang.country')</th>
+                <th>@lang('lang.governorate')</th>
                 <th>@lang('lang.city')</th>
                 <th>@lang('lang.fb')</th>
                 <th>@lang('lang.actions')</th>
@@ -48,8 +49,9 @@
                     </td>
                     <td>{{$item->Follower->mobile}}</td>
                     <td>{{$item->Follower->age}}</td>
-                    <td>{{$item->Follower->Country['name_'.app()->getLocale()]}}</td>
-                    <td>{{$item->Follower->City['name_'.app()->getLocale()]}}</td>
+                    <td>{{optional($item->Follower->Country)['name_'.app()->getLocale()] ?? optional($item->Follower->Country)->name_ar ?? '-'}}</td>
+                    <td>{{optional($item->Follower->Governorate)->name ?? (app()->getLocale() == 'en' ? (optional($item->Follower->Governorate)->name_en ?: optional($item->Follower->Governorate)->name) : optional($item->Follower->Governorate)->name) ?? optional($item->Follower->City)->name_ar ?? '-'}}</td>
+                    <td>{{optional($item->Follower->City)['name_'.app()->getLocale()] ?? optional($item->Follower->City)->name_ar ?? '-'}}</td>
                     <td><a target="_blank" class="btn-sm btn-info" href="{{$item->Follower->fb}}">@lang('lang.fb')</a>
                     </td>
                     <td>

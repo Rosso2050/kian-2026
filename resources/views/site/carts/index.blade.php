@@ -32,6 +32,21 @@
     html[data-theme="dark"] .cart-subtitle {
         color: #94a3b8 !important;
     }
+    html[data-theme="dark"] .cart-hint {
+        background: var(--cart-soft) !important;
+        border-color: var(--cart-line) !important;
+        color: #93c5fd !important;
+    }
+    html[data-theme="dark"] #cashback-replace-box .cashback-panel {
+        background: var(--cart-soft) !important;
+        border-color: var(--cart-line) !important;
+    }
+    html[data-theme="dark"] .cashback-title {
+        color: var(--cart-accent-2) !important;
+    }
+    html[data-theme="dark"] .cashback-help {
+        color: #94a3b8 !important;
+    }
 
     .cart-page {
         padding-bottom: 48px;
@@ -262,7 +277,7 @@
         padding: 10px 14px;
         border-radius: 10px;
         border: 1px solid var(--cart-line);
-        background: #fff;
+        background: var(--cart-surface);
         color: var(--cart-ink);
         font-size: 13px !important;
         font-weight: 700 !important;
@@ -271,9 +286,9 @@
     }
     .pay-method input:checked + label {
         border-color: var(--cart-accent);
-        background: #ecf8f6;
+        background: rgba(15, 118, 110, 0.12);
         color: var(--cart-accent);
-        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
     }
     .pay-method input:disabled + label {
         opacity: .45;
@@ -707,13 +722,62 @@
                                         </div>
                                     </div>
 
+                                    {{-- Promo Code Section --}}
+                                    <div class="cart-promo-section mb-3 p-3 text-right" style="background:var(--cart-surface-alt, #f8fafc); border:1px dashed var(--cart-line, #cbd5e1); border-radius:10px;">
+                                        <label class="font-weight-bold mb-2" style="font-size:14px; color:var(--cart-ink);">
+                                            <i class="fa fa-ticket text-primary"></i> كود الخصم (Promo Code)
+                                        </label>
+                                        
+                                        <div id="promo-input-group" class="input-group" style="{{ isset($appliedPromo) ? 'display:none;' : '' }}">
+                                            <input type="text" id="promo_code_input" class="form-control text-uppercase" 
+                                                   placeholder="ادخل كود الخصم..." style="letter-spacing:1px; font-weight:600;" value="{{ $appliedPromo['code'] ?? '' }}">
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-primary" id="btn_apply_promo" style="min-width:70px;">
+                                                    تطبيق
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {{-- Error alert for rejection reason --}}
+                                        <div id="promo-error-box" class="alert alert-danger mt-2 mb-0" style="display:none; font-size:13px; line-height:1.5;">
+                                            <i class="fa fa-exclamation-circle"></i> <strong id="promo-error-msg"></strong>
+                                        </div>
+
+                                        {{-- Success alert --}}
+                                        <div id="promo-success-box" class="alert alert-success mt-2 mb-0" style="{{ isset($appliedPromo) ? '' : 'display:none;' }}; font-size:13px;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <i class="fa fa-check-circle"></i> كود الخصم: <strong id="promo-applied-code">{{ $appliedPromo['code'] ?? '' }}</strong>
+                                                    <div class="small text-muted" id="promo-applied-msg">
+                                                        @if(isset($appliedPromo))
+                                                            تم تفعيل كود الخصم ({{ $appliedPromo['title'] ?? '' }}) بقيمة {{ $appliedPromo['discount_formatted'] }}
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" id="btn_remove_promo" title="إلغاء الخصم">
+                                                    <i class="fa fa-times"></i> إلغاء
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" name="promo_code" id="hidden_checkout_promo_code" value="{{ $appliedPromo['code'] ?? '' }}">
+
                                     <table class="summary-total-table">
                                         <tbody>
                                         <tr>
                                             <td>@lang('lang.total')</td>
                                             <td class="text-right">
-                                                <span id="checkout-cart-total" class="checkout-price-original">{{ number_format((float) \Cart::getTotal(), 2) }}</span> {{ current_currency_code() }}
+                                                <span id="checkout-cart-total" class="checkout-price-original {{ isset($appliedPromo) ? 'is-struck' : '' }}">{{ number_format((float) \Cart::getTotal(), 2) }}</span> {{ current_currency_code() }}
                                         </td>
+                                        </tr>
+                                        <tr id="checkout-promo-row" style="{{ isset($appliedPromo) && $appliedPromo['discount'] > 0 ? '' : 'display:none;' }}">
+                                            <td style="color:#16a34a; font-weight:600;">
+                                                <i class="fa fa-ticket"></i> كود الخصم (<span id="summary-promo-code">{{ $appliedPromo['code'] ?? '' }}</span>)
+                                            </td>
+                                            <td class="text-right" style="color:#16a34a;font-weight:700;">
+                                                − <span id="checkout-promo-value">{{ isset($appliedPromo) ? number_format($appliedPromo['discount'], 2) : '0.00' }}</span> {{ current_currency_code() }}
+                                            </td>
                                         </tr>
                                         <tr id="checkout-cashback-row" style="display:none;">
                                             <td style="color:#0f766e;">@lang('lang.cashback_replace_discount')</td>
@@ -773,9 +837,10 @@
         } catch (e) {}
         @endif
 
-        @if(!empty($can_replace_cashback) && $expected_cashback > 0)
         var cartTotal = {{ (float) \Cart::getTotal() }};
-        var cashback = {{ (float) $expected_cashback }};
+        var promoDiscount = {{ isset($appliedPromo) ? (float) $appliedPromo['discount'] : 0 }};
+        var hasCashbackEligible = {{ !empty($can_replace_cashback) && $expected_cashback > 0 ? 'true' : 'false' }};
+        var cashback = {{ !empty($expected_cashback) ? (float) $expected_cashback : 0 }};
         var $cb = $('#cashback_replace');
         var $pc = $('#pc');
         var $coupon = $('#coupon');
@@ -788,11 +853,25 @@
             });
         }
 
-        function syncCashbackReplace() {
-            var on = $cb.is(':checked');
-            var payable = Math.max(cartTotal - cashback, 0);
+        function updateAllTotals() {
+            var isCashbackActive = hasCashbackEligible && $cb.is(':checked');
+            var currentCashback = isCashbackActive ? cashback : 0;
+            var payable = Math.max(cartTotal - promoDiscount - currentCashback, 0);
 
-            if (on) {
+            if (promoDiscount > 0) {
+                $('#checkout-promo-row').show();
+                $('#checkout-promo-value').text(formatNum(promoDiscount));
+                $('#checkout-cart-total').addClass('is-struck');
+                $('#checkout-payable-row').show();
+            } else {
+                $('#checkout-promo-row').hide();
+                if (!isCashbackActive) {
+                    $('#checkout-cart-total').removeClass('is-struck');
+                    $('#checkout-payable-row').hide();
+                }
+            }
+
+            if (isCashbackActive) {
                 if ($ec.length) $ec.prop('checked', true);
                 if ($pc.length) $pc.prop('disabled', true);
                 if ($coupon.length) $coupon.prop('disabled', true);
@@ -802,38 +881,155 @@
                 $('#checkout-cashback-row, #checkout-payable-row').show();
                 $('#checkout-price-banner').stop(true, true).fadeIn(180);
                 $('#checkout-cashback-value').text(formatNum(cashback));
-                $('#checkout-payable-total').text(formatNum(payable));
                 $('#checkout-banner-price').text(formatNum(payable));
                 $('#checkout-banner-old').text(formatNum(cartTotal));
                 $('#checkout-banner-new').text(formatNum(payable));
-                $('#checkout-banner-saved').text(formatNum(cashback));
+                $('#checkout-banner-saved').text(formatNum(cashback + promoDiscount));
             } else {
                 if ($pc.length) $pc.prop('disabled', false);
                 if ($coupon.length) $coupon.prop('disabled', false);
 
                 $('#cashback-replace-box').removeClass('is-active');
-                $('#checkout-cart-total').removeClass('is-struck');
-                $('#checkout-cashback-row, #checkout-payable-row').hide();
+                $('#checkout-cashback-row').hide();
                 $('#checkout-price-banner').hide();
-                $('#checkout-payable-total').text(formatNum(cartTotal));
             }
+
+            $('#checkout-payable-total').text(formatNum(payable));
         }
 
-        $cb.on('change click', syncCashbackReplace);
-        $(document).on('change', 'input[name="payment_method"]', function () {
-            var method = $(this).val();
-            if (method !== 'ec') {
-                if ($cb.is(':checked')) {
-                    $cb.prop('checked', false);
+        // ================= Promo Code Logic =================
+        $('#btn_apply_promo').on('click', function () {
+            var code = $('#promo_code_input').val().trim();
+            if (!code) {
+                $('#promo-error-msg').text('يرجى كتابة كود الخصم أولاً.');
+                $('#promo-error-box').slideDown();
+                return;
+            }
+
+            var selectedPM = $('input[name="payment_method"]:checked').val() || 'ec';
+            var $btn = $(this);
+            $btn.prop('disabled', true).text('جاري التحقق...');
+            $('#promo-error-box').slideUp();
+
+            $.ajax({
+                url: '{{ route("cart.promo.apply") }}',
+                type: 'POST',
+                data: {
+                    code: code,
+                    payment_method: selectedPM,
+                    _token: '{{ csrf_token() }}'
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $btn.prop('disabled', false).text('تطبيق');
+                    if (res.success) {
+                        promoDiscount = parseFloat(res.discount) || 0;
+                        $('#hidden_checkout_promo_code').val(res.code);
+                        $('#promo-applied-code').text(res.code);
+                        $('#promo-applied-msg').text(res.message);
+                        $('#summary-promo-code').text(res.code);
+                        $('#promo-input-group').hide();
+                        $('#promo-success-box').slideDown();
+                        $('#promo-error-box').hide();
+                        updateAllTotals();
+                    } else {
+                        promoDiscount = 0;
+                        $('#hidden_checkout_promo_code').val('');
+                        $('#promo-error-msg').text(res.error_reason);
+                        $('#promo-error-box').slideDown();
+                        $('#promo-success-box').hide();
+                        updateAllTotals();
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).text('تطبيق');
+                    var msg = 'حدث خطأ أثناء فحص كود الخصم، يرجى المحاولة ثانية.';
+                    if (xhr.responseJSON && xhr.responseJSON.error_reason) {
+                        msg = xhr.responseJSON.error_reason;
+                    } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                        msg = xhr.responseJSON.message;
+                    }
+                    $('#promo-error-msg').text(msg);
+                    $('#promo-error-box').slideDown();
                 }
-                $('#cashback-replace-box').hide();
-                syncCashbackReplace();
-            } else {
-                $('#cashback-replace-box').show();
+            });
+        });
+
+        $('#promo_code_input').on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $('#btn_apply_promo').click();
             }
         });
-        syncCashbackReplace();
-        @endif
+
+        $('#btn_remove_promo').on('click', function () {
+            $.ajax({
+                url: '{{ route("cart.promo.remove") }}',
+                type: 'POST',
+                data: { _token: '{{ csrf_token() }}' },
+                success: function () {
+                    promoDiscount = 0;
+                    $('#hidden_checkout_promo_code').val('');
+                    $('#promo_code_input').val('');
+                    $('#promo-success-box').hide();
+                    $('#promo-input-group').show();
+                    $('#promo-error-box').hide();
+                    updateAllTotals();
+                }
+            });
+        });
+
+        $cb.on('change click', function() {
+            updateAllTotals();
+        });
+
+        $(document).on('change', 'input[name="payment_method"]', function () {
+            var method = $(this).val();
+
+            if (hasCashbackEligible) {
+                if (method !== 'ec') {
+                    if ($cb.is(':checked')) {
+                        $cb.prop('checked', false);
+                    }
+                    $('#cashback-replace-box').hide();
+                    updateAllTotals();
+                } else {
+                    $('#cashback-replace-box').show();
+                }
+            }
+
+            var appliedCode = $('#hidden_checkout_promo_code').val();
+            if (appliedCode) {
+                $.ajax({
+                    url: '{{ route("cart.promo.apply") }}',
+                    type: 'POST',
+                    data: {
+                        code: appliedCode,
+                        payment_method: method,
+                        _token: '{{ csrf_token() }}'
+                    },
+                    dataType: 'json',
+                    success: function (res) {
+                        if (!res.success) {
+                            promoDiscount = 0;
+                            $('#hidden_checkout_promo_code').val('');
+                            $('#promo-applied-code').text('');
+                            $('#promo-success-box').hide();
+                            $('#promo-input-group').show();
+                            $('#promo_code_input').val(appliedCode);
+                            $('#promo-error-msg').text(res.error_reason);
+                            $('#promo-error-box').slideDown();
+                            updateAllTotals();
+                        } else {
+                            promoDiscount = parseFloat(res.discount) || 0;
+                            updateAllTotals();
+                        }
+                    }
+                });
+            }
+        });
+
+        updateAllTotals();
     });
     </script>
 @endsection

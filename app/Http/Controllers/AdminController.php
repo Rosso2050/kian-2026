@@ -144,7 +144,11 @@ class AdminController extends Controller
             $savingsData = $this->getSavingsData($date_from, $date_to);
         }
 
-        return view('dashboard', compact('user', 'expenseSummary', 'date_from', 'date_to', 'savingsData'));
+        $totalUsers = User::count();
+        $ordersCount = \App\Entities\Order::whereBetween('timestamp', [$date_from . ' 00:00:00', $date_to . ' 23:59:59'])->count();
+        $activeCountryGroups = \App\Entities\CountryGroup::where('is_active', 1)->with('currency')->get();
+
+        return view('dashboard', compact('user', 'expenseSummary', 'date_from', 'date_to', 'savingsData', 'totalUsers', 'ordersCount', 'activeCountryGroups'));
     }
 
     public function getExpenseSummary($date_from = null, $date_to = null)

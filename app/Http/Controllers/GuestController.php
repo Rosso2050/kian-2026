@@ -7,6 +7,7 @@ use App\Entities\City;
 use App\Entities\Country;
 use App\Entities\Follower;
 use App\Entities\Govern;
+use App\Entities\State;
 use App\Entities\Product;
 use App\Entities\ProductAttribute;
 use App\Entities\ProductVariation;
@@ -81,7 +82,14 @@ return view('site.privacy_policy');
         $packageCategory = Category::find(8);
         $packageProducts = $packageCategory ? $packageCategory->products()->where('hide', 0)->take(4)->get() : collect();
 
-        return view('site.welcome', compact('categories', 'content', 'featuredProducts', 'packageProducts'));
+        $currentGroup = function_exists('current_country_group') ? current_country_group() : null;
+        $currentGroupId = $currentGroup ? (int)$currentGroup->id : 1;
+        $featuredPromos = \App\Entities\PromoCode::with('countryGroup')
+            ->featured()
+            ->forCountryGroup($currentGroupId)
+            ->get();
+
+        return view('site.welcome', compact('categories', 'content', 'featuredProducts', 'packageProducts', 'featuredPromos'));
 
     }
 
@@ -271,48 +279,100 @@ return view('site.privacy_policy');
 
     public function follower_create()
     {
-        $countries = Country::with('cities')->orderBy('name_' . app()->getLocale(), 'asc')->get();
+        $countries = Country::with(['states', 'cities'])->orderBy('name_' . app()->getLocale(), 'asc')->get();
+        $states = State::where('country_id', 59)->orderBy('id', 'asc')->get();
+        $cities = City::where('country_id', 59)->get();
         $content = SiteContent::find(1);
 
-        return view('site.follower', compact('countries', 'content'));
+        return view('site.follower', compact('countries', 'states', 'cities', 'content'));
     }
 
     public function follower_store(Request $request)
     {
-
         $validation = $this->validate($request, [
-            'fullname' => 'required|string',
+            'fullname' => 'required|string|max:200',
             'age' => 'required|numeric|min:16|max:60',
-
             'country_id' => 'required|numeric',
-            'city_id' => 'required|numeric',
-            'mobile' => 'required|string|min:11|max:20'
+            'governorate_id' => 'nullable|numeric',
+            'city_id' => 'nullable|numeric',
+            'mobile' => 'required|string|min:11|max:20',
+            'fb' => 'nullable|url'
         ]);
+
         $specail_for_fullname = "#[\\~\\`\\!\\@\\#\\$\\%\\^\\&\\*\\(\\)\\_\\-\\+\\=\\{\\}\\[\\]\\|\\:\\;\\.\\?\\/\\\\\\\\]+#";
         $specail_for_mobile = "#[\\~\\`\\!\\@\\#\\$\\%\\^\\&\\*\\_\\=\\{\\}\\[\\]\\(\\)\\|\\:\\;\\.\\?\\/\\\\\\\\]+#";
+
         if (preg_match($specail_for_fullname, $request->fullname)) {
-            return back()->withErrors(['برجاء التأكد من المدخلات ( الاسم)']);
+            return back()->withErrors(['برجاء التأكد من المدخلات (الاسم)']);
         }
+
         if (!is_null($request->fb)) {
             if (strpos($request->fb, 'https://www.facebook.com/') === false) {
                 return back()->withErrors(['برجاء التأكد من رابط الفيس بوك']);
             }
         }
+
         if (preg_match($specail_for_mobile, $request->mobile)) {
             return back()->withErrors(['برجاء التأكد من المدخلات (الموبايل)']);
         }
 
-        if (is_null(City::find($request->city_id))) {
-            return back()->withErrors(['برجاء اختيار المدينة']);
+        $country = Country::find($request->country_id);
+        if (!$country) {
+            return back()->withErrors(['برجاء اختيار دولة صحيحة']);
+        }
+
+        $governorateId = $request->governorate_id;
+        $cityId = $request->city_id;
+
+        // For non-Egypt countries, ensure single state and single city exist
+        if ((int)$request->country_id !== 59) {
+            $state = State::where('country_id', $request->country_id)->first();
+            if (!$state) {
+                $state = State::create([
+                    'country_id' => $country->id,
+                    'name' => $country->name_ar ?: ($country->name_en ?: 'دولة'),
+                    'name_en' => $country->name_en ?: ($country->name_ar ?: 'Country'),
+                ]);
+            }
+            $governorateId = $state->id;
+
+            $city = City::where('country_id', $request->country_id)->first();
+            if (!$city) {
+                $city = City::create([
+                    'country_id' => $country->id,
+                    'state_id' => $state->id,
+                    'name_ar' => $country->name_ar ?: ($country->name_en ?: 'دولة'),
+                    'name_en' => $country->name_en ?: ($country->name_ar ?: 'Country'),
+                ]);
+            }
+            $cityId = $city->id;
+        } else {
+            // For Egypt, ensure governorate and city are set
+            if (!$governorateId && $cityId) {
+                $cityObj = City::find($cityId);
+                $governorateId = $cityObj ? ($cityObj->state_id ?: 1) : 1;
+            } elseif ($governorateId && !$cityId) {
+                $cityObj = City::where('country_id', 59)->where('state_id', $governorateId)->first();
+                $cityId = $cityObj ? $cityObj->id : 3934;
+            }
         }
 
         if (Follower::where('mobile', $request->mobile)->exists()) {
             return back()->withErrors(['لا يمكن تسجيل الموبايل اكثر من مرة']);
         }
-        Follower::create($request->all());
+
+        Follower::create([
+            'fullname' => $request->fullname,
+            'mobile' => $request->mobile,
+            'age' => $request->age,
+            'fb' => $request->fb,
+            'country_id' => $request->country_id,
+            'governorate_id' => $governorateId,
+            'city_id' => $cityId,
+            'buyed' => 0,
+        ]);
+
         \Session::flash('flash_message', __('lang.data_has_been_saved'));
         return redirect()->back();
-
-
     }
 }

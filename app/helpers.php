@@ -85,73 +85,83 @@ const CASHBACK_REPLACE_RETURN_AFFECTING = 'cashback_discount';
 /** Display label for cashback replacement transactions */
 const CASHBACK_REPLACE_AFFECTING = 'استبدال الكاش باك';
 
-/**
- * New buyer eligible for cashback replacement: first order + inactive primary node.
- */
-function cashback_replace_eligible($user)
-{
-    if (!$user) {
-        return false;
+if (!function_exists('cashback_replace_eligible')) {
+    /**
+     * New buyer eligible for cashback replacement: first order + inactive primary node.
+     */
+    function cashback_replace_eligible($user)
+    {
+        if (!$user) {
+            return false;
+        }
+        $primary = $user->primaryNode ?: $user->PrimaryNode;
+        if (!$primary) {
+            return false;
+        }
+        if ((int) $primary->active !== 0) {
+            return false;
+        }
+        return (int) $user->orders()->count() === 0;
     }
-    $primary = $user->primaryNode ?: $user->PrimaryNode;
-    if (!$primary) {
-        return false;
-    }
-    if ((int) $primary->active !== 0) {
-        return false;
-    }
-    return (int) $user->orders()->count() === 0;
 }
 
-/**
- * Expected package cashback (EGP) from total CV/BV via agency count (BV / 30).
- * 90 CV → 3 agencies → 300 | 210 CV → 7 agencies → 1500
- */
-function expected_cashback_from_bv($bv)
-{
-    $nodes = (int) floor(((float) $bv) / BVActivationFee);
-    if ($nodes < 3) {
-        return 0;
+if (!function_exists('expected_cashback_from_bv')) {
+    /**
+     * Expected package cashback (EGP) from total CV/BV via agency count (BV / 30).
+     * 90 CV → 3 agencies → 300 | 210 CV → 7 agencies → 1500
+     */
+    function expected_cashback_from_bv($bv)
+    {
+        $nodes = (int) floor(((float) $bv) / BVActivationFee);
+        if ($nodes < 3) {
+            return 0;
+        }
+        if ($nodes > 15) {
+            $nodes = 15;
+        }
+        return (float) (CashBackMapAccordingNodesCount[$nodes] ?? 0);
     }
-    if ($nodes > 15) {
-        $nodes = 15;
-    }
-    return (float) (CashBackMapAccordingNodesCount[$nodes] ?? 0);
 }
 
-/**
- * Agencies (nodes) that would be activated from BV.
- */
-function agencies_from_bv($bv)
-{
-    return (int) floor(((float) $bv) / BVActivationFee);
-}
-
-/**
- * Outstanding EC debt from cashback replacement (user → system transfers).
- */
-function cashback_replace_outstanding_debt($user): float
-{
-    if (!$user) {
-        return 0.0;
+if (!function_exists('agencies_from_bv')) {
+    /**
+     * Agencies (nodes) that would be activated from BV.
+     */
+    function agencies_from_bv($bv)
+    {
+        return (int) floor(((float) $bv) / BVActivationFee);
     }
-
-    $userId = is_object($user) ? (int) $user->id : (int) $user;
-
-    return (float) Transaction::query()
-        ->where('fromId', $userId)
-        ->where('toId', 0)
-        ->where('type', 1)
-        ->where('affecting', CASHBACK_REPLACE_RETURN_AFFECTING)
-        ->sum('cashAmount');
 }
 
-/**
- * User already used cashback replacement on a prior order.
- */
-function cashback_replace_already_used($user): bool
-{
-    return cashback_replace_outstanding_debt($user) > 0;
+if (!function_exists('cashback_replace_outstanding_debt')) {
+    /**
+     * Outstanding EC debt from cashback replacement (user → system transfers).
+     */
+    function cashback_replace_outstanding_debt($user): float
+    {
+        if (!$user) {
+            return 0.0;
+        }
+
+        $userId = is_object($user) ? (int) $user->id : (int) $user;
+
+        return (float) Transaction::query()
+            ->where('fromId', $userId)
+            ->where('toId', 0)
+            ->where('type', 1)
+            ->where('affecting', CASHBACK_REPLACE_RETURN_AFFECTING)
+            ->sum('cashAmount');
+    }
+}
+
+if (!function_exists('cashback_replace_already_used')) {
+    /**
+     * User already used cashback replacement on a prior order.
+     */
+    function cashback_replace_already_used($user): bool
+    {
+        return cashback_replace_outstanding_debt($user) > 0;
+    }
 }
 
 const PC_Expire_Months = 3;
@@ -167,41 +177,49 @@ const DAYS_OF_WEEK = array('Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday
 const SuitHours = array('09 AM : 12 PM', '01 PM : 06 PM', '07 PM : 10 PM');
 const PaymentMethods = array('ec', 'pc', 'fawaterk');
 
-/**
- * Checkout payment method toggles from admin settings.
- */
-function payment_method_settings()
-{
-    try {
-        return \App\Entities\PaymentMethodSetting::current();
-    } catch (\Throwable $e) {
-        // Table may not exist yet — default both ON
-        return (object) ['ec_enabled' => true, 'fawaterk_enabled' => true];
+if (!function_exists('payment_method_settings')) {
+    /**
+     * Checkout payment method toggles from admin settings.
+     */
+    function payment_method_settings()
+    {
+        try {
+            return \App\Entities\PaymentMethodSetting::current();
+        } catch (\Throwable $e) {
+            // Table may not exist yet — default both ON
+            return (object) ['ec_enabled' => true, 'fawaterk_enabled' => true];
+        }
     }
 }
 
-function payment_ec_enabled()
-{
-    $s = payment_method_settings();
-    return (bool) ($s->ec_enabled ?? true);
+if (!function_exists('payment_ec_enabled')) {
+    function payment_ec_enabled()
+    {
+        $s = payment_method_settings();
+        return (bool) ($s->ec_enabled ?? true);
+    }
 }
 
-function payment_fawaterk_enabled()
-{
-    $s = payment_method_settings();
-    return (bool) ($s->fawaterk_enabled ?? true);
+if (!function_exists('payment_fawaterk_enabled')) {
+    function payment_fawaterk_enabled()
+    {
+        $s = payment_method_settings();
+        return (bool) ($s->fawaterk_enabled ?? true);
+    }
 }
 
-function payment_method_is_enabled($method)
-{
-    if ($method === 'ec') {
-        return payment_ec_enabled();
+if (!function_exists('payment_method_is_enabled')) {
+    function payment_method_is_enabled($method)
+    {
+        if ($method === 'ec') {
+            return payment_ec_enabled();
+        }
+        if ($method === 'fawaterk') {
+            return payment_fawaterk_enabled();
+        }
+        // pc / coupon remain controlled elsewhere
+        return true;
     }
-    if ($method === 'fawaterk') {
-        return payment_fawaterk_enabled();
-    }
-    // pc / coupon remain controlled elsewhere
-    return true;
 }
 const DepositTypes = array('pending', 'approved_and_got_amount', 'refused');
 const CouponsStatuses = array('new', 'activated', 'Used');
@@ -1262,10 +1280,13 @@ function getTotalBvReceived($userId, $type)
         return 0;
 }
 
-function available_followers($city_id)
+function available_followers($city_id, $governorate_id = null)
 {
-    $res = DB::select('Select COUNT(id) as available  FROM followers where buyed=0 and city_id=' . $city_id);
-    return $res[0]->available;
+    $query = DB::table('followers')->where('buyed', 0)->where('city_id', $city_id);
+    if ($governorate_id) {
+        $query->where('governorate_id', $governorate_id);
+    }
+    return (int) $query->count();
 }
 
 function countNetwork($left, $right, $uid)
@@ -1391,6 +1412,35 @@ if (!function_exists('format_localized_price')) {
     function format_localized_price($amount, $currency = null, $decimals = 2) {
         $curr = $currency ?: current_currency_code();
         return number_format((float)$amount, $decimals) . ' ' . $curr;
+    }
+}
+
+/**
+ * Get country flag emoji for country group.
+ */
+if (!function_exists('country_group_flag')) {
+    function country_group_flag($group) {
+        if (!$group) return '🌍';
+        $code = strtolower(is_object($group) ? ($group->code ?? '') : (string)$group);
+        $flags = [
+            'egypt' => '🇪🇬',
+            'eg' => '🇪🇬',
+            'saudi' => '🇸🇦',
+            'sa' => '🇸🇦',
+            'uae' => '🇦🇪',
+            'ae' => '🇦🇪',
+            'kuwait' => '🇰🇼',
+            'kw' => '🇰🇼',
+            'qatar' => '🇶🇦',
+            'qa' => '🇶🇦',
+            'oman' => '🇴🇲',
+            'om' => '🇴🇲',
+            'bahrain' => '🇧🇭',
+            'bh' => '🇧🇭',
+            'jordan' => '🇯🇴',
+            'jo' => '🇯🇴',
+        ];
+        return $flags[$code] ?? '🌍';
     }
 }
 

@@ -9,6 +9,19 @@
         </a>
     </li>
 
+    {{-- Promo Codes Quick Access --}}
+    <li>
+        <a class="has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+            <i class="fa fa-ticket text-warning"></i>
+            <span class="hide-menu font-weight-bold" style="color: #f59e0b;">أكواد الخصم (Promo Codes)</span>
+        </a>
+        <ul aria-expanded="false" class="collapse">
+            <li><a href="{{ route('admin.promo_codes.index') }}"><i class="fa fa-tags"></i> كل أكواد الخصم</a></li>
+            <li><a href="{{ route('admin.promo_codes.create') }}"><i class="fa fa-plus-circle"></i> إضافة كود خصم جديد</a></li>
+            <li><a href="{{ route('admin.promo_codes.report') }}"><i class="fa fa-bar-chart"></i> تقرير الاستخدامات الشامل</a></li>
+        </ul>
+    </li>
+
     @if($user->type == 3 && $user->id != 1)
         <li>
             <a class="waves-effect waves-dark" href="{{ route('emp_reports.index') }}" aria-expanded="false">

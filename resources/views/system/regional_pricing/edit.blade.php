@@ -1,5 +1,5 @@
 @extends('layouts.system.master')
-@section('title', 'تعديل السعر الإقليمي: ' . $product->product_name)
+@section('title', 'تعديل السعر الإقليمي: ' . getDataOfLang($product->product_name))
 
 @section('content')
 <div class="container-fluid">
@@ -38,11 +38,28 @@
                                     <i class="fa fa-image fa-2x"></i>
                                 </div>
                             @endif
+                            @php
+                                $rawName = $product->product_name;
+                                $decoded = is_string($rawName) ? json_decode($rawName, true) : (is_array($rawName) ? $rawName : null);
+                                $arName = is_array($decoded) ? ($decoded['ar'] ?? '') : '';
+                                $enName = is_array($decoded) ? ($decoded['en'] ?? '') : '';
+                                $primaryName = getDataOfLang($rawName) ?: ($arName ?: ($enName ?: $rawName));
+                                $secondaryName = (app()->getLocale() == 'ar') ? ($enName && $enName !== $primaryName ? $enName : '') : ($arName && $arName !== $primaryName ? $arName : '');
+                                $isPkg = ($product->product_cat == 8);
+                                $catObj = $product->category;
+                                $catLabel = $catObj ? (getDataOfLang($catObj->name) ?: ($catObj->name_ar ?? 'قسم ' . $catObj->id)) : ($isPkg ? 'الباقات' : 'عام');
+                            @endphp
                             <div>
-                                <h5 class="font-weight-bold text-dark mb-1">{{ $product->product_name }}</h5>
+                                <h5 class="font-weight-bold text-dark mb-1">
+                                    {{ $primaryName }}
+                                    @if(!empty($secondaryName)) <small class="text-muted font-weight-normal">({{ $secondaryName }})</small> @endif
+                                    @if($isPkg)
+                                        <span class="badge badge-warning text-dark font-weight-bold mr-2"><i class="fa fa-gem"></i> باقة معتمدة</span>
+                                    @endif
+                                </h5>
                                 <div class="text-muted small">
                                     <span>الكود: <code class="text-dark">{{ $product->product_code }}</code></span> |
-                                    <span>القسم: <span class="badge badge-light border">{{ optional($product->category)->cat_name ?: 'عام' }}</span></span> |
+                                    <span>القسم: <span class="badge {{ $isPkg ? 'badge-warning text-dark font-weight-bold' : 'badge-light border' }}">{{ $catLabel }}</span></span> |
                                     <span>السعر الأساسي بمصر: <strong>{{ number_format($product->product_price, 2) }} ج.م</strong></span> |
                                     <span>نقاط BV الأساسية: <strong>{{ number_format($product->product_bv, 2) }} BV</strong></span>
                                 </div>

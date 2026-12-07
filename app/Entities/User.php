@@ -465,4 +465,91 @@ class User extends Authenticatable
         }
         return 'EGP';
     }
+
+    /**
+     * Get the resolved country group for this user.
+     */
+    public function getEffectiveCountryGroup(): ?CountryGroup
+    {
+        if ($this->countryGroup) {
+            return $this->countryGroup;
+        }
+        return app(\App\Services\CountryGroupService::class)->getUserGroup($this);
+    }
+
+    /**
+     * Check if voice recording is required for this user based on their country group.
+     */
+    public function requiresVoiceRecording(): bool
+    {
+        $group = $this->getEffectiveCountryGroup();
+        return $group ? (bool) $group->require_voice_recording : true;
+    }
+
+    /**
+     * Check if contract upload is required for this user based on their country group.
+     */
+    public function requiresContractUpload(): bool
+    {
+        $group = $this->getEffectiveCountryGroup();
+        return $group ? (bool) $group->require_contract_upload : true;
+    }
+
+    /**
+     * Check if the user has uploaded/provided their voice recording.
+     */
+    public function hasVoiceRecording(): bool
+    {
+        return $this->voiceRecording !== null;
+    }
+
+    /**
+     * Check if the user has their contract uploaded/received.
+     */
+    public function hasContractUploaded(): bool
+    {
+        return in_array((int)$this->contract_status, [2, 4], true) || !empty($this->contract_file);
+    }
+
+    /**
+     * Check whether this user can transfer money (EC).
+     * Returns an array with ['allowed' => bool, 'reason' => string|null].
+     */
+    public function checkMoneyTransferEligibility(): array
+    {
+        if ($this->block == 1) {
+            return ['allowed' => false, 'reason' => __('lang.account_blocked')];
+        }
+
+        if ($this->annual_expired == 1) {
+            return ['allowed' => false, 'reason' => __('lang.annual_renew_expired')];
+        }
+
+        if ($this->requiresContractUpload() && !$this->hasContractUploaded()) {
+            return ['allowed' => false, 'reason' => __('lang.contract_required_to_transfer')];
+        }
+
+        if ($this->requiresVoiceRecording() && !$this->hasVoiceRecording()) {
+            return ['allowed' => false, 'reason' => __('lang.voice_required_to_transfer')];
+        }
+
+        return ['allowed' => true, 'reason' => null];
+    }
+
+    /**
+     * Check whether this user can be activated.
+     * Returns an array with ['allowed' => bool, 'reason' => string|null].
+     */
+    public function checkActivationEligibility(): array
+    {
+        if ($this->requiresVoiceRecording() && !$this->hasVoiceRecording()) {
+            return ['allowed' => false, 'reason' => __('lang.voice_required_for_activation')];
+        }
+
+        if ($this->requiresContractUpload() && !$this->hasContractUploaded()) {
+            return ['allowed' => false, 'reason' => __('lang.contract_required_for_activation')];
+        }
+
+        return ['allowed' => true, 'reason' => null];
+    }
 }

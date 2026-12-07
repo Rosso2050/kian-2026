@@ -53,7 +53,7 @@
             </div>
             <div class="row form-group">
                 <div class="col-md-4 col-sm-4 col-xs-12"></div>
-                <div class="col-md-4 col-sm-4 col-xs-12"><button type="submit" class="btn btn-success btn-block">@lang('lang.submit')</button></div>
+                <div class="col-md-4 col-sm-4 col-xs-12"><button type="submit" class="kian-submit-btn">@lang('lang.submit')</button></div>
                 <div class="col-md-4 col-sm-4 col-xs-12"></div>
 
             </div>

@@ -106,6 +106,7 @@
                         <th class="py-3">الدول التابعة</th>
                         <th class="py-3">خطة العمولات النشطة</th>
                         <th class="py-3 text-center">الأعضاء</th>
+                        <th class="py-3 text-center">التسجيل الصوتي والعقود</th>
                         <th class="py-3 text-center">الحالة</th>
                         <th class="py-3 text-center">التسجيل</th>
                         <th class="py-3 text-center" style="width: 150px;">الإجراءات</th>
@@ -163,6 +164,20 @@
                         </td>
                         <td class="text-center font-weight-bold">
                             {{ number_format($group->users_count) }}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex flex-column align-items-center" style="gap: 3px;">
+                                @if($group->require_voice_recording)
+                                    <span class="badge badge-success px-2 py-1" style="font-size: 10.5px;" title="التسجيل الصوتي مطلوب"><i class="fa fa-microphone mr-1"></i> صوتي: ON</span>
+                                @else
+                                    <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 10.5px;"><i class="fa fa-microphone-slash mr-1"></i> صوتي: OFF</span>
+                                @endif
+                                @if($group->require_contract_upload)
+                                    <span class="badge badge-warning text-dark px-2 py-1" style="font-size: 10.5px;" title="رفع العقود مطلوب"><i class="fa fa-file-contract mr-1"></i> عقود: ON</span>
+                                @else
+                                    <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 10.5px;"><i class="fa fa-times mr-1"></i> عقود: OFF</span>
+                                @endif
+                            </div>
                         </td>
                         <td class="text-center">
                             @if($group->is_active)

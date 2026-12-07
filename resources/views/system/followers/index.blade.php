@@ -71,6 +71,12 @@
                         </select>
                     </div>
                     <div class="form-group mr-2">
+                        <label class="mr-1">@lang('lang.governorate')</label>
+                        <select name="governorate_id" id="governorate_id" class="form-control" required>
+                            <option value="">{{ __('lang.select') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group mr-2">
                         <label class="mr-1">@lang('lang.city')</label>
                         <select name="city_id" id="city_id" class="form-control" required>
                             <option value="">{{ __('lang.select') }}</option>
@@ -118,6 +124,12 @@
                         </select>
                     </div>
                     <div class="col-md-2">
+                        <label>@lang('lang.governorate')</label>
+                        <select name="governorate_id" id="filter_governorate_id" class="form-control">
+                            <option value="">@lang('lang.all')</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
                         <label>@lang('lang.city')</label>
                         <select name="city_id" id="filter_city_id" class="form-control">
                             <option value="">@lang('lang.all')</option>
@@ -139,6 +151,7 @@
                         <th>@lang('lang.mobile')</th>
                         <th>@lang('lang.age')</th>
                         <th>@lang('lang.country')</th>
+                        <th>@lang('lang.governorate')</th>
                         <th>@lang('lang.city')</th>
                         <th>@lang('lang.fb')</th>
                         <th>@lang('lang.actions')</th>
@@ -151,8 +164,9 @@
                             <td>{{ $item->fullname }}</td>
                             <td>{{ $item->mobile }}</td>
                             <td>{{ $item->age }}</td>
-                            <td>{{ optional($item->Country)['name_'.app()->getLocale()] }}</td>
-                            <td>{{ optional($item->City)['name_'.app()->getLocale()] }}</td>
+                            <td>{{ optional($item->Country)['name_'.app()->getLocale()] ?? optional($item->Country)->name_ar ?? '-' }}</td>
+                            <td>{{ optional($item->Governorate)->name ?? (app()->getLocale() == 'en' ? (optional($item->Governorate)->name_en ?: optional($item->Governorate)->name) : optional($item->Governorate)->name) ?? optional($item->City)->name_ar ?? '-' }}</td>
+                            <td>{{ optional($item->City)['name_'.app()->getLocale()] ?? optional($item->City)->name_ar ?? '-' }}</td>
                             <td>
                                 @if($item->fb)
                                     <a target="_blank" class="btn-sm btn-info" href="{{ $item->fb }}">@lang('lang.fb')</a>
@@ -184,52 +198,121 @@
                 "bSort": false,
             });
 
+            var states = @json($states);
             var cities = @json($cities);
             var defaultCountryId = {{ isset($defaultCountryId) ? (int)$defaultCountryId : 'null' }};
+            var defaultGovId = {{ isset($defaultGovId) ? (int)$defaultGovId : 'null' }};
             var defaultCityId = {{ isset($defaultCityId) ? (int)$defaultCityId : 'null' }};
+            var oldGovId = {{ old('governorate_id') ? (int)old('governorate_id') : 'null' }};
+            var oldCityId = {{ old('city_id') ? (int)old('city_id') : 'null' }};
+            var filterGovId = {{ request('governorate_id') ? (int) request('governorate_id') : 'null' }};
             var filterCityId = {{ request('city_id') ? (int) request('city_id') : 'null' }};
+            var isAr = '{{ app()->getLocale() }}' === 'ar';
 
-            function fillCities($select, countryId, selectedCityId) {
+            function fillStates($select, countryId, selectedGovId) {
                 $select.empty();
-                $select.append('<option value="">{{ __('lang.select') }}</option>');
+                $select.append('<option value="">{{ __("lang.select") }}</option>');
                 if (!countryId) return;
-                cities.forEach(function (c) {
-                    if (parseInt(c.country_id) === parseInt(countryId)) {
-                        var selected = selectedCityId && parseInt(selectedCityId) === parseInt(c.id) ? 'selected' : '';
-                        var name = c['name_{{ app()->getLocale() }}'] ? c['name_{{ app()->getLocale() }}'] : c.name_en;
-                        $select.append('<option value="'+c.id+'" '+selected+'>'+name+'</option>');
-                    }
+                var filtered = states.filter(function (s) {
+                    return parseInt(s.country_id) === parseInt(countryId);
+                });
+                filtered.forEach(function (s, index) {
+                    var selected = (selectedGovId && parseInt(selectedGovId) === parseInt(s.id)) || (!selectedGovId && filtered.length === 1 && index === 0) ? 'selected' : '';
+                    var name = isAr ? (s.name || s.name_en) : (s.name_en || s.name);
+                    $select.append('<option value="'+s.id+'" '+selected+'>'+name+'</option>');
                 });
             }
 
-            function fillFilterCities(countryId, selectedCityId) {
+            function fillCities($select, countryId, govId, selectedCityId) {
+                $select.empty();
+                $select.append('<option value="">{{ __("lang.select") }}</option>');
+                if (!countryId) return;
+                var filtered = cities.filter(function (c) {
+                    if (govId) {
+                        return parseInt(c.state_id) === parseInt(govId) || (parseInt(c.country_id) === parseInt(countryId) && !c.state_id);
+                    }
+                    return parseInt(c.country_id) === parseInt(countryId);
+                });
+                filtered.forEach(function (c, index) {
+                    var selected = (selectedCityId && parseInt(selectedCityId) === parseInt(c.id)) || (!selectedCityId && filtered.length === 1 && index === 0) ? 'selected' : '';
+                    var name = c['name_{{ app()->getLocale() }}'] ? c['name_{{ app()->getLocale() }}'] : (c.name_ar || c.name_en);
+                    $select.append('<option value="'+c.id+'" '+selected+'>'+name+'</option>');
+                });
+            }
+
+            function fillFilterStates(countryId, selectedGovId) {
+                var $gov = $('#filter_governorate_id');
+                $gov.empty();
+                $gov.append('<option value="">{{ __("lang.all") }}</option>');
+                if (!countryId) return;
+                var filtered = states.filter(function (s) {
+                    return parseInt(s.country_id) === parseInt(countryId);
+                });
+                filtered.forEach(function (s) {
+                    var selected = selectedGovId && parseInt(selectedGovId) === parseInt(s.id) ? 'selected' : '';
+                    var name = isAr ? (s.name || s.name_en) : (s.name_en || s.name);
+                    $gov.append('<option value="'+s.id+'" '+selected+'>'+name+'</option>');
+                });
+            }
+
+            function fillFilterCities(countryId, govId, selectedCityId) {
                 var $city = $('#filter_city_id');
                 $city.empty();
                 $city.append('<option value="">{{ __("lang.all") }}</option>');
-                if (!countryId) return;
-                cities.forEach(function (c) {
-                    if (parseInt(c.country_id) === parseInt(countryId)) {
-                        var selected = selectedCityId && parseInt(selectedCityId) === parseInt(c.id) ? 'selected' : '';
-                        var name = c['name_{{ app()->getLocale() }}'] ? c['name_{{ app()->getLocale() }}'] : c.name_en;
-                        $city.append('<option value="'+c.id+'" '+selected+'>'+name+'</option>');
+                if (!countryId && !govId) return;
+                var filtered = cities.filter(function (c) {
+                    if (govId) {
+                        return parseInt(c.state_id) === parseInt(govId) || (countryId && parseInt(c.country_id) === parseInt(countryId) && !c.state_id);
                     }
+                    return parseInt(c.country_id) === parseInt(countryId);
+                });
+                filtered.forEach(function (c) {
+                    var selected = selectedCityId && parseInt(selectedCityId) === parseInt(c.id) ? 'selected' : '';
+                    var name = c['name_{{ app()->getLocale() }}'] ? c['name_{{ app()->getLocale() }}'] : (c.name_ar || c.name_en);
+                    $city.append('<option value="'+c.id+'" '+selected+'>'+name+'</option>');
                 });
             }
 
+            // Init Add form
             var initialCountry = $('#country_id').val() || defaultCountryId;
             if (initialCountry) {
-                var initialCity = {{ old('city_id') ? (int)old('city_id') : 'null' }} || defaultCityId;
                 $('#country_id').val(initialCountry);
-                fillCities($('#city_id'), initialCountry, initialCity);
+                var targetGovId = oldGovId || defaultGovId;
+                fillStates($('#governorate_id'), initialCountry, targetGovId);
+                var activeGovId = $('#governorate_id').val() || targetGovId;
+                var targetCityId = oldCityId || defaultCityId;
+                fillCities($('#city_id'), initialCountry, activeGovId, targetCityId);
             }
 
             $('#country_id').on('change', function () {
-                fillCities($('#city_id'), $(this).val(), null);
+                var cId = $(this).val();
+                fillStates($('#governorate_id'), cId, null);
+                var gId = $('#governorate_id').val();
+                fillCities($('#city_id'), cId, gId, null);
             });
 
-            fillFilterCities($('#filter_country_id').val(), filterCityId);
+            $('#governorate_id').on('change', function () {
+                var cId = $('#country_id').val();
+                var gId = $(this).val();
+                fillCities($('#city_id'), cId, gId, null);
+            });
+
+            // Init Filter form
+            var initFilterCountry = $('#filter_country_id').val();
+            fillFilterStates(initFilterCountry, filterGovId);
+            var initFilterGov = $('#filter_governorate_id').val() || filterGovId;
+            fillFilterCities(initFilterCountry, initFilterGov, filterCityId);
+
             $('#filter_country_id').on('change', function () {
-                fillFilterCities($(this).val(), null);
+                var cId = $(this).val();
+                fillFilterStates(cId, null);
+                fillFilterCities(cId, $('#filter_governorate_id').val(), null);
+            });
+
+            $('#filter_governorate_id').on('change', function () {
+                var cId = $('#filter_country_id').val();
+                var gId = $(this).val();
+                fillFilterCities(cId, gId, null);
             });
         });
     </script>

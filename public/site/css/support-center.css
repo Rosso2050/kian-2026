@@ -55,6 +55,24 @@
 .ksc-btn-gold:hover {
     color: #111 !important;
 }
+html[data-theme="dark"] .ksc-btn-gold,
+html.dark-mode .ksc-btn-gold,
+body.dark-mode .ksc-btn-gold {
+    background: linear-gradient(135deg, #D4A843 0%, #B8862B 100%) !important;
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="dark"] .ksc-btn-gold:hover,
+html.dark-mode .ksc-btn-gold:hover,
+body.dark-mode .ksc-btn-gold:hover {
+    background: linear-gradient(135deg, #E6BA54 0%, #C29633 100%) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] .ksc-btn-gold *,
+html.dark-mode .ksc-btn-gold *,
+body.dark-mode .ksc-btn-gold * {
+    color: #FFFFFF !important;
+}
 .ksc-btn-light {
     background: rgba(255, 255, 255, 0.16) !important;
     color: #fff !important;
@@ -96,18 +114,20 @@
 .ksc-stat-success { background: linear-gradient(135deg, #059669, #34d399); }
 .ksc-stat-muted { background: linear-gradient(135deg, #475569, #94a3b8); }
 .ksc-card {
-    background: #fff;
-    border: 0;
+    background: var(--kian-surface, #fff);
+    border: 1px solid var(--kian-border, #e2e8f0);
     border-radius: 20px;
-    box-shadow: 0 14px 32px rgba(27, 42, 78, 0.08);
+    box-shadow: var(--kian-shadow-sm, 0 14px 32px rgba(27, 42, 78, 0.08));
     padding: 22px;
     margin-bottom: 20px;
     height: calc(100% - 20px);
-    transition: transform .2s ease, box-shadow .2s ease;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    color: var(--kian-text-main, #111827);
 }
 .ksc-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 36px rgba(27, 42, 78, 0.14);
+    box-shadow: var(--kian-shadow-md, 0 20px 36px rgba(27, 42, 78, 0.14));
+    border-color: var(--kian-border-focus, #818CF8);
 }
 .ksc-ticket {
     border-inline-start: 6px solid #7c3aed;
@@ -132,7 +152,7 @@
 .ksc-section-title {
     font-size: 22px;
     font-weight: 700;
-    color: #1b2a4e;
+    color: var(--kian-text-main, #1b2a4e);
     margin: 8px 0 18px;
 }
 .ksc-dept {
@@ -164,7 +184,7 @@
 }
 .ksc-form label {
     font-weight: 700;
-    color: #1b2a4e;
+    color: var(--kian-text-secondary, #1b2a4e);
 }
 .ksc-thread {
     max-width: 920px;
@@ -175,6 +195,7 @@
     padding: 14px 16px;
     margin-bottom: 14px;
     box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+    color: var(--kian-text-main, #111827);
 }
 .ksc-msg p {
     margin: 8px 0 0;
@@ -192,16 +213,17 @@
 .ksc-msg--automated,
 .ksc-msg--system {
     margin-inline-end: auto;
-    background: #fff;
-    border: 1px solid #eef2ff;
+    background: var(--kian-surface, #fff);
+    border: 1px solid var(--kian-border, #eef2ff);
+    color: var(--kian-text-main, #111827);
 }
 .ksc-msg--admin {
-    background: linear-gradient(180deg, #ecfdf5, #fff);
-    border-color: #a7f3d0;
+    background: var(--kian-surface, #fff);
+    border-color: rgba(16, 185, 129, 0.35);
 }
 .ksc-msg--automated {
-    background: linear-gradient(180deg, #eff6ff, #fff);
-    border-color: #bfdbfe;
+    background: var(--kian-surface, #fff);
+    border-color: rgba(99, 102, 241, 0.35);
 }
 .ksc-msg-meta {
     font-size: 12px;

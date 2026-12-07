@@ -2,35 +2,49 @@
     $user = \Illuminate\Support\Facades\Auth::user();
     $activeGroups = app(\App\Services\CountryGroupService::class)->getActiveGroups();
     $currentGroup = current_country_group();
-    $cats = \App\Entities\Category::where('status', 1)->where('id', '!=', 8)->whereHas('products')->get(['id', 'name']);
+    $catsQuery = \App\Entities\Category::where('status', 1)->whereHas('products');
+    if (is_null($user)) {
+        $catsQuery->where('id', '!=', 8);
+    }
+    $cats = $catsQuery->get(['id', 'name']);
 @endphp
 
 <header class="header kian-header" style="position: relative; z-index: 1000;">
     {{-- ================= 1. Top Notice & Quick Settings Bar (GoLearn Style) ================= --}}
     <div class="gl-top-bar">
-        {{-- Creed Org Tagline (Desktop & Mobile) --}}
-        <div class="gl-notice-text">
+        {{-- Creed Org Tagline (Desktop Only to save space for actions on mobile) --}}
+        <div class="gl-notice-text d-none d-lg-flex">
             <span style="color: #F59E0B; font-size: 13px;">✦</span>
-            <span>ادعم نجاحك بخطة واضحة وفرص نمو لا محدودة</span>
+            <span>@lang('lang.support_success_plan')</span>
             <span class="d-none d-md-inline" style="opacity: 0.5;">|</span>
-            <span class="d-none d-md-inline">CREED ORGANIZATION • KIAN OFFICIAL STORE</span>
+            <span class="d-none d-md-inline">@lang('lang.kian_official_tagline')</span>
         </div>
 
-        {{-- Actions (Country, Language, Theme) - Desktop Only --}}
-        <div class="d-none d-lg-flex align-items-center" style="gap: 8px;">
+        {{-- Actions (Country, Language, Theme) - Available on Both Desktop & Mobile --}}
+        <div class="d-flex align-items-center gl-top-actions" style="gap: 8px;">
             {{-- Country & Currency Selector --}}
             <div class="dropdown d-inline-block">
-                <button class="kian-pill-select dropdown-toggle" type="button" id="kianCountryDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <i class="fa fa-globe mr-1"></i>
+                <button class="kian-pill-select dropdown-toggle" type="button" id="kianCountryDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="padding: 4px 12px; font-weight: 700;">
+                    <span style="font-size: 14px; margin-inline-end: 4px;">{{ country_group_flag($currentGroup) }}</span>
                     <span>{{ $currentGroup ? (app()->getLocale() == 'ar' ? $currentGroup->name_ar : $currentGroup->name_en) : 'Egypt' }}</span>
-                    <strong class="ml-1" style="color: #FBBF24;">({{ current_currency_code() }})</strong>
+                    <strong class="ml-1" style="color: #FBBF24; font-size: 11.5px;">({{ current_currency_code() }})</strong>
                 </button>
-                <div class="dropdown-menu dropdown-menu-right kian-dropdown-menu" aria-labelledby="kianCountryDropdown" style="min-width: 200px;">
-                    <h6 class="dropdown-header text-muted font-weight-bold" style="font-size: 11px;">@lang('lang.country') / @lang('lang.currency')</h6>
+                <div class="dropdown-menu dropdown-menu-right kian-dropdown-menu" aria-labelledby="kianCountryDropdown" style="min-width: 240px; max-height: 380px; overflow-y: auto;">
+                    <div class="px-3 py-2 border-bottom" style="border-color: var(--kian-border) !important;">
+                        <span class="text-muted font-weight-bold" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <i class="fa fa-globe mr-1" style="color: var(--kian-indigo);"></i> @lang('lang.country') / @lang('lang.currency')
+                        </span>
+                    </div>
                     @foreach($activeGroups as $grp)
-                        <a class="dropdown-item kian-dropdown-link {{ ($currentGroup && $currentGroup->id == $grp->id) ? 'font-weight-bold text-warning' : '' }}" href="{{ route('set.country_group', $grp->id) }}">
-                            <span>{{ app()->getLocale() == 'ar' ? $grp->name_ar : $grp->name_en }}</span>
-                            <span class="badge badge-secondary ml-2">{{ $grp->currency_code }}</span>
+                        @php $isSelected = ($currentGroup && $currentGroup->id == $grp->id); @endphp
+                        <a class="dropdown-item kian-dropdown-link d-flex align-items-center justify-content-between {{ $isSelected ? 'active-country' : '' }}" href="{{ route('set.country_group', $grp->id) }}" style="padding: 9px 14px;">
+                            <span class="d-flex align-items-center" style="gap: 8px;">
+                                <span style="font-size: 17px; line-height: 1;">{{ country_group_flag($grp) }}</span>
+                                <span class="{{ $isSelected ? 'font-weight-bold text-warning' : '' }}" style="font-size: 13px;">{{ app()->getLocale() == 'ar' ? $grp->name_ar : $grp->name_en }}</span>
+                            </span>
+                            <span class="badge {{ $isSelected ? 'badge-warning text-dark font-weight-bold' : 'badge-dark' }}" style="font-size: 11px; padding: 3px 7px;">
+                                {{ $grp->currency_code }}
+                            </span>
                         </a>
                     @endforeach
                 </div>
@@ -160,7 +174,7 @@
             {{-- Cart Button & Dropdown --}}
             <div class="dropdown cart-dropdown">
                 @csrf
-                <a href="#" title="Cart" class="gl-btn-pill-subtle dropdown-toggle cart-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-display="static">
+                <a href="javascript:void(0)" title="Cart" class="gl-btn-pill-subtle dropdown-toggle cart-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-display="static">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="kian-cart-svg">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -170,34 +184,36 @@
                     <span class="cart-count kian-cart-badge badge-circle">0</span>
                 </a>
 
-                <div class="cart-overlay"></div>
-
-                <div class="dropdown-menu mobile-cart dropdown-menu-right" style="border-radius: 20px; border: 1px solid var(--kian-border); box-shadow: var(--kian-shadow-xl); background: var(--kian-surface); min-width: 320px;">
-                    <div class="dropdownmenu-wrapper custom-scrollbar dropdown-cart-menu p-3">
-                        <div class="dropdown-cart-header font-weight-bold mb-3 d-flex align-items-center justify-content-between" style="font-size: 15px; color: var(--kian-text-main); border-bottom: 1px solid var(--kian-border); padding-bottom: 8px;">
-                            <span>
+                <div class="dropdown-menu kian-cart-dropdown">
+                    <div class="dropdown-cart-menu">
+                        <div class="kian-cart-dropdown-header">
+                            <div class="kian-cart-header-title">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--kian-gold); vertical-align: -2px; margin-inline-end: 6px;">
                                     <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                                     <line x1="3" y1="6" x2="21" y2="6"></line>
                                     <path d="M16 10a4 4 0 0 1-8 0"></path>
                                 </svg>
-                                @lang('lang.my_cart')
-                            </span>
-                            <a href="#" title="Close" class="btn-close text-muted">&times;</a>
+                                <span>@lang('lang.my_cart')</span>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <span class="kian-cart-items-count">0 @lang('lang.items')</span>
+                                <button type="button" class="kian-cart-close-btn" aria-label="Close Cart" style="background: none; border: none; color: #94A3B8; font-size: 15px; cursor: pointer; padding: 2px 6px; line-height: 1;">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
                         </div>
-
-                        <div class="dropdown-cart-products">
-                            {{-- Populated dynamically by load_cart() --}}
-                        </div>
-
-                        <div class="dropdown-cart-total d-flex justify-content-between my-3 font-weight-bold" style="font-size: 15px; color: var(--kian-text-main);">
-                            <span>الإجمالي / SUBTOTAL:</span>
-                            <span class="cart-total-price" style="color: var(--kian-gold);">00.00</span>
-                        </div>
-
-                        <div class="dropdown-cart-action mt-2">
-                            <a href="{{ route('cart.products.list') }}" class="gl-btn-pill-gradient btn-block text-center py-2 view-cart" style="border-radius: 999px;">
-                                <i class="fa fa-shopping-cart mr-1"></i> @lang('lang.checkout') / متابعة الطلب
+                        <div class="kian-cart-empty-state">
+                            <div class="kian-cart-empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                            </div>
+                            <h5>@lang('lang.empty_cart')</h5>
+                            <p>@lang('lang.empty_cart_hint')</p>
+                            <a href="{{ route('shop.index') }}" class="btn btn-sm btn-gold mt-2" style="border-radius: 999px; padding: 7px 22px; font-weight: 800; background: linear-gradient(135deg, #D4A843 0%, #B8862B 100%) !important; color: #0A0F1D !important; border: none !important; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa fa-shopping-basket mr-1"></i> @lang('lang.browse_store')
                             </a>
                         </div>
                     </div>
@@ -210,10 +226,20 @@
                 <div class="dropdown d-inline-block">
                     <button class="gl-btn-pill-subtle dropdown-toggle" type="button" id="kianUserMenuDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-color: rgba(99, 102, 241, 0.4); background: rgba(99, 102, 241, 0.08);">
                         <i class="fa fa-user-circle" style="color: var(--kian-indigo);"></i>
-                        <span class="d-none d-md-inline">{{ mb_strtoupper(\Illuminate\Support\Str::limit($user->fullname, 12, '..')) }}</span>
-                        <span class="badge badge-warning text-dark ml-1 click_to_copy" data-clipboard-text="{{ $user->ref_id }}" title="Click to copy IR">{{ $user->ref_id }}</span>
+                        <span class="d-none d-md-inline">{{ mb_strtoupper(\Illuminate\Support\Str::limit($user->fullname, 14, '..')) }}</span>
+                        <span class="d-inline d-md-none font-weight-bold" style="font-size: 11.5px;">{{ mb_strtoupper(\Illuminate\Support\Str::limit(explode(' ', trim($user->fullname))[0] ?? $user->fullname, 8, '')) }}</span>
+                        <span class="badge badge-warning text-dark ml-1 click_to_copy d-none d-lg-inline-block" data-clipboard-text="{{ $user->ref_id }}" title="Click to copy IR">{{ $user->ref_id }}</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right kian-dropdown-menu" aria-labelledby="kianUserMenuDropdown" style="min-width: 220px;">
+                        <div class="px-3 py-2 border-bottom" style="border-color: var(--kian-border) !important; background: rgba(255, 255, 255, 0.02);">
+                            <div class="font-weight-bold text-truncate" style="font-size: 12.5px; color: var(--kian-text-main);">{{ $user->fullname }}</div>
+                            <div class="d-flex align-items-center justify-content-between mt-1">
+                                <span class="text-muted" style="font-size: 11px;">IR:</span>
+                                <span class="badge badge-warning text-dark click_to_copy" data-clipboard-text="{{ $user->ref_id }}" title="Click to copy IR" style="cursor: pointer; font-size: 11px; padding: 2px 7px;">
+                                    <i class="fa fa-copy mr-1"></i> {{ $user->ref_id }}
+                                </span>
+                            </div>
+                        </div>
                         @if($user->type == 3)
                             <a class="dropdown-item kian-dropdown-link text-info" href="{{ route('admin.dashboard') }}"><i class="fa fa-cogs mr-2"></i> @lang('lang.super_admin')</a>
                             <a class="dropdown-item kian-dropdown-link text-info" href="{{ route('admin.reports.weekly') }}"><i class="fa fa-chart-line mr-2"></i> @lang('lang.Weekly Report')</a>
@@ -239,7 +265,7 @@
             @endif
 
             {{-- Hamburger Button for Mobile / Tablet --}}
-            <button class="mobile-menu-toggler d-lg-none" type="button" aria-label="Toggle Menu" title="قائمة الموقع">
+            <button class="mobile-menu-toggler d-lg-none" type="button" aria-label="Toggle Menu" title="@lang('lang.website_menu')">
                 <i class="fa fa-bars"></i>
             </button>
         </div>
@@ -251,14 +277,14 @@
             <form action="{{ route('shop.index') }}" method="GET" class="kian-search-form flex-grow-1">
                 @if(count($cats) > 0)
                     <select name="cat" class="d-none d-md-block" style="border: none; background: transparent; font-size: 12.5px; font-weight: 700; color: var(--kian-text-secondary); outline: none; padding-inline-end: 10px; cursor: pointer; max-width: 160px;">
-                        <option value="">@lang('lang.categories') (الكل)</option>
+                        <option value="">@lang('lang.all_categories')</option>
                         @foreach($cats as $cat)
                             <option value="{{ $cat->id }}" {{ request('cat') == $cat->id ? 'selected' : '' }}>{{ getDataOfLang($cat->name) }}</option>
                         @endforeach
                     </select>
                     <span class="d-none d-md-block" style="color: var(--kian-border); margin: 0 6px;">|</span>
                 @endif
-                <input type="search" name="q" class="kian-search-input" placeholder="ابحث في المتجر عن منتجات، كود، أو فئة..." value="{{ request('q') }}" autocomplete="off">
+                <input type="search" name="q" class="kian-search-input" placeholder="@lang('lang.search_store_placeholder')" value="{{ request('q') }}" autocomplete="off">
                 <button type="submit" class="kian-search-btn" title="Search" aria-label="Search">
                     <i class="fa fa-search"></i>
                 </button>

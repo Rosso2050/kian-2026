@@ -62,6 +62,8 @@ class CountryGroupManagementController extends Controller
             'description' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
             'registration_open' => 'nullable|boolean',
+            'require_voice_recording' => 'nullable|boolean',
+            'require_contract_upload' => 'nullable|boolean',
             'amount_decimal_places' => 'required|integer|min:0|max:4',
             'sort_order' => 'required|integer|min:0',
             'admin_notes' => 'nullable|string',
@@ -80,6 +82,8 @@ class CountryGroupManagementController extends Controller
 
         $data['is_active'] = $request->has('is_active');
         $data['registration_open'] = $request->has('registration_open');
+        $data['require_voice_recording'] = $request->has('require_voice_recording');
+        $data['require_contract_upload'] = $request->has('require_contract_upload');
 
         $group = $this->countryGroupService->createGroup($data, auth()->id());
 
@@ -113,6 +117,8 @@ class CountryGroupManagementController extends Controller
             'description' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
             'registration_open' => 'nullable|boolean',
+            'require_voice_recording' => 'nullable|boolean',
+            'require_contract_upload' => 'nullable|boolean',
             'amount_decimal_places' => 'required|integer|min:0|max:4',
             'sort_order' => 'required|integer|min:0',
             'admin_notes' => 'nullable|string',
@@ -131,6 +137,8 @@ class CountryGroupManagementController extends Controller
 
         $data['is_active'] = $request->has('is_active');
         $data['registration_open'] = $request->has('registration_open');
+        $data['require_voice_recording'] = $request->has('require_voice_recording');
+        $data['require_contract_upload'] = $request->has('require_contract_upload');
 
         $this->countryGroupService->updateGroup($group, $data, auth()->id());
 

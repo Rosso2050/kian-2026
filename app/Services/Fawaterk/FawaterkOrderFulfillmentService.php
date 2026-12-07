@@ -94,6 +94,31 @@ class FawaterkOrderFulfillmentService
                 $shipping['suit_hours'] ?? '09 AM : 12 PM'
             );
 
+            if (!empty($snapshot['promo_code_id']) || !empty($snapshot['discount_amount'])) {
+                $discountAmount = (float)($snapshot['discount_amount'] ?? 0);
+                $order->update([
+                    'promo_code_id' => $snapshot['promo_code_id'] ?? null,
+                    'promo_code' => $snapshot['promo_code'] ?? null,
+                    'discount_amount' => $discountAmount,
+                ]);
+
+                if (!empty($snapshot['promo_code_id']) && $discountAmount > 0) {
+                    $promo = \App\Entities\PromoCode::find($snapshot['promo_code_id']);
+                    if ($promo) {
+                        app(\App\Services\PromoCodeService::class)->recordUsage(
+                            $promo,
+                            $order,
+                            $user,
+                            (float)($snapshot['original_cost'] ?? $cost),
+                            $discountAmount,
+                            (float)($snapshot['cost'] ?? $cost),
+                            'fawaterk',
+                            $order->buyer_country_group_id
+                        );
+                    }
+                }
+            }
+
             $this->transaction->addTransaction(
                 $user->id,
                 0,

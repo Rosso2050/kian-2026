@@ -23,6 +23,7 @@ class Follower extends Model implements Transformable
     protected $fillable = [
         'fullname',
         'country_id',
+        'governorate_id',
         'city_id',
         'age',
         'mobile',
@@ -48,6 +49,10 @@ class Follower extends Model implements Transformable
     public function Country()
     {
         return $this->belongsTo('App\Entities\Country', 'country_id');
+    }
+    public function Governorate()
+    {
+        return $this->belongsTo('App\Entities\State', 'governorate_id');
     }
     public function City()
     {

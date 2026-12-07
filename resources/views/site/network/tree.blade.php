@@ -56,12 +56,13 @@
         @endif
         <br>
         <br>
-        <div class="row">
-            <div class="col-md-4 col-sm-4 col-xs-12 "></div>
-            <div class="col-md-1 col-sm-1 col-xs-12 "><label
-                        style="color:red;vertical-align: sub;font-size: 20px;">@lang('lang.search')</label></div>
-            <div class="col-md-3 col-sm-3 col-xs-12 "><select id="search_tree" class="form-control "></select></div>
-            <div class="col-md-4 col-sm-4 col-xs-12 "></div>
+        <div class="row align-items-center justify-content-center" style="margin-bottom: 24px;">
+            <div class="col-md-5 col-sm-8 col-xs-12">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <label style="font-weight: 800; font-size: 14px; margin: 0; white-space: nowrap; color: var(--kian-text-main);"><i class="fa fa-search text-primary"></i> @lang('lang.search'):</label>
+                    <div style="flex: 1;"><select id="search_tree" class="form-control"></select></div>
+                </div>
+            </div>
         </div>
         <div id="main-network">
 

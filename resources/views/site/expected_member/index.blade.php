@@ -87,11 +87,14 @@
                     <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 mb-3">
                         <div class="stat-card stat-{{ $index % 4 }}">
                             <div class="stat-title">
-                                {{ $total->country['name_'.app()->getLocale()] }}
+                                {{ optional($total->Country)['name_'.app()->getLocale()] ?? optional($total->Country)->name_en }}
                             </div>
 
                             <div class="stat-city">
-                                {{ $total->city['name_'.app()->getLocale()] }}
+                                {{ optional($total->Governorate)->name ?? (app()->getLocale() == 'en' ? (optional($total->Governorate)->name_en ?: optional($total->Governorate)->name) : optional($total->Governorate)->name) ?? '-' }}
+                                @if(optional($total->City)['name_'.app()->getLocale()] && optional($total->City)['name_'.app()->getLocale()] !== optional($total->Governorate)->name)
+                                    - {{ optional($total->City)['name_'.app()->getLocale()] }}
+                                @endif
                             </div>
 
                             <div class="stat-count">

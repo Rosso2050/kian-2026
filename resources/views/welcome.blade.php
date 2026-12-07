@@ -8,10 +8,10 @@
     <div class="dropdown-menu animated flipInY">
 
         <a href="{{url('users/password/change')}}" class="dropdown-item">
-            <i class="fa fa-shield-alt"></i> تغيير كلمة السر</a>
+            <i class="fa fa-shield-alt"></i> @lang('lang.change_password')</a>
 
         <a href="{{url('logout')}}" class="dropdown-item">
-            <i class="fa fa-power-off"></i> تسجيل الخروج</a>
+            <i class="fa fa-power-off"></i> @lang('lang.logout')</a>
         <!-- text-->
     </div>
 </div>

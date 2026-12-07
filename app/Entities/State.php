@@ -15,4 +15,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class State extends Model
 {
     public $timestamps = false;
+
+    protected $fillable = [
+        'name',
+        'name_en',
+        'country_id',
+    ];
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class, 'country_id');
+    }
+
+    public function cities()
+    {
+        return $this->hasMany(City::class, 'state_id');
+    }
 }

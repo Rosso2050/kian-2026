@@ -104,10 +104,9 @@ $token = NoCSRF::generate('csrf_token');
                 <label class="form-label" for="" style="text-align: right">ارفق صور للمشكلة</label>
             </div>
         </div>
-        <div class="row form-group" style="text-align: center">
-            <button class="btn btn-primary" type="submit">ارســـــال</button>
-
-            <a href="/customerfeedback.php" class="btn btn-warning">عرض الرسائل السابقة</a>
+        <div class="row form-group" style="display: flex; justify-content: center; gap: 12px; align-items: center;">
+            <button class="kian-submit-btn" style="max-width: 220px;" type="submit">ارســـــال</button>
+            <a href="/customerfeedback.php" class="btn btn-warning" style="height: 50px;">عرض الرسائل السابقة</a>
         </div>
     </form>
 </div>

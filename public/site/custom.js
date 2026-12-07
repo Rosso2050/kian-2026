@@ -354,18 +354,49 @@ function validate_input(input, $input_name) {
 }
 
 function loading_off() {
-    Swal.close();
+    if (typeof Swal !== 'undefined') {
+        Swal.close();
+    }
+    $('.kian-page-preloader').addClass('is-hidden').fadeOut(250);
 }
 
-function loading_on() {
-    Swal.fire({
-        title: "Processing...",
-        text: "Please wait...",
-        imageUrl: "/site/images/animated_logo.gif",
-        background: '#e3ebef',
-        showConfirmButton: false,
-        allowOutsideClick: false
-    });
+function loading_on(customTitle, customText) {
+    var isAr = $('html').attr('lang') === 'ar' || $('html').attr('dir') === 'rtl' || !$('html').attr('lang');
+    var defaultTitle = isAr ? 'جاري المعالجة...' : 'Processing...';
+    var defaultText = isAr ? 'يرجى الانتظار لحظات، جاري تنفيذ طلبك' : 'Please wait a moment, processing your request...';
+
+    var finalTitle = (typeof customTitle === 'string' && customTitle.trim().length > 0) ? customTitle : defaultTitle;
+    var finalText = (typeof customText === 'string' && customText.trim().length > 0) ? customText : defaultText;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            html: `
+                <div class="kian-loading-card">
+                    <div class="kian-loader-orbit">
+                        <div class="kian-loader-ring"></div>
+                        <div class="kian-loader-ring-inner"></div>
+                        <div class="kian-loader-core">
+                            <img src="/site/images/icon.png" alt="KIAN" onerror="this.onerror=null; this.src='/site/images/logo5.png';">
+                        </div>
+                    </div>
+                    <h4 class="kian-loading-title">${finalTitle}</h4>
+                    <p class="kian-loading-text">${finalText}</p>
+                    <div class="kian-loader-progress">
+                        <div class="kian-loader-progress-bar"></div>
+                    </div>
+                </div>
+            `,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            background: 'transparent',
+            backdrop: 'rgba(8, 11, 20, 0.72)',
+            customClass: {
+                popup: 'kian-swal-loading-popup',
+                container: 'kian-swal-loading-container'
+            }
+        });
+    }
 }
 
 function load_cart() {
@@ -375,14 +406,131 @@ function load_cart() {
         dataType: 'json',
         async: false,
         success: function (response) {
-            if (response.length > 0) {
-                $('.dropdown-cart-menu')[0].innerHTML = response;
-                $('.badge-circle')[0].innerText=$('.dropdown-cart-menu').children("div.product").length;
+            if (response && response.length > 0) {
+                var menu = $('.dropdown-cart-menu');
+                if (menu.length > 0) {
+                    menu.html(response);
+                    var count = menu.find(".product, .kian-cart-item").length;
+                    $('.badge-circle, .cart-count').text(count);
+                }
             }
         }
     });
-
 }
+
+// =====================================================================
+// Centralized Cart & Mobile Drawer System (100% Guaranteed Reliability)
+// =====================================================================
+function closeCartDropdown() {
+    $('.cart-dropdown, .cart-dropdown .dropdown-menu').removeClass('show');
+    $('body').removeClass('cart-opened');
+}
+
+// Explicit Cart Dropdown Toggle for reliable Click & Touch interaction
+$(document).on('click', '.cart-dropdown .cart-toggle', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $dropdown = $(this).closest('.cart-dropdown');
+    var $menu = $dropdown.find('.kian-cart-dropdown, .dropdown-menu');
+    var isCurrentlyOpen = $dropdown.hasClass('show') || $menu.hasClass('show');
+
+    // Close any other open dropdowns and mobile menu
+    $('.dropdown').not($dropdown).removeClass('show').find('.dropdown-menu').removeClass('show');
+    closeMobileMenu();
+
+    if (isCurrentlyOpen) {
+        closeCartDropdown();
+    } else {
+        $dropdown.addClass('show');
+        $menu.addClass('show');
+        $('body').addClass('cart-opened');
+        if (typeof load_cart === 'function') {
+            load_cart();
+        }
+    }
+});
+
+// Close cart dropdown via explicit close button
+$(document).on('click', '.kian-cart-close-btn', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeCartDropdown();
+});
+
+// Close cart dropdown on click outside
+$(document).on('click', function (e) {
+    if (!$(e.target).closest('.cart-dropdown').length) {
+        closeCartDropdown();
+    }
+});
+
+// Close cart dropdown on Escape
+$(document).on('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+        closeCartDropdown();
+    }
+});
+
+// Mobile Menu Handlers
+function openMobileMenu() {
+    closeCartDropdown();
+    $('body').addClass('mmenu-active');
+    $('html').addClass('mmenu-active');
+    $('.mobile-menu-toggler').addClass('active');
+    $('.mobile-menu-container').addClass('is-open');
+    $('.mobile-menu-overlay').addClass('is-open');
+}
+
+function closeMobileMenu() {
+    $('body').removeClass('mmenu-active');
+    $('html').removeClass('mmenu-active');
+    $('.mobile-menu-toggler').removeClass('active');
+    $('.mobile-menu-container').removeClass('is-open');
+    $('.mobile-menu-overlay').removeClass('is-open');
+}
+
+function toggleMobileMenu() {
+    if ($('body').hasClass('mmenu-active') || $('.mobile-menu-container').hasClass('is-open')) {
+        closeMobileMenu();
+    } else {
+        openMobileMenu();
+    }
+}
+
+// Capture-phase listener: halts propagation BEFORE any bubbling framework (Porto/Bootstrap) can cancel or double-toggle it
+document.addEventListener('click', function (e) {
+    var toggler = e.target.closest ? e.target.closest('.mobile-menu-toggler') : null;
+    if (toggler) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') {
+            e.stopImmediatePropagation();
+        }
+        toggleMobileMenu();
+        return;
+    }
+
+    var closer = e.target.closest ? e.target.closest('.mobile-menu-close, .mobile-menu-overlay') : null;
+    if (closer) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') {
+            e.stopImmediatePropagation();
+        }
+        closeMobileMenu();
+        return;
+    }
+}, true); // useCapture = true is key
+
+$(document).ready(function () {
+    $('.mobile-menu-toggler').off('click');
+});
+
+$(document).on('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && $('body').hasClass('mmenu-active')) {
+        closeMobileMenu();
+    }
+});
 
 function validateRecaptcha() {
     var response = grecaptcha.getResponse();

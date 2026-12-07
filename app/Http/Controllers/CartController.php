@@ -134,6 +134,25 @@ class CartController extends Controller
         $cashback_agencies = agencies_from_bv($cartBv);
         $can_replace_cashback = $cashback_eligible_user && $expected_cashback > 0;
 
+        $appliedPromo = null;
+        if (session()->has('applied_promo.code')) {
+            $promoService = app(\App\Services\PromoCodeService::class);
+            $currentGroup = function_exists('current_country_group') ? current_country_group() : null;
+            $res = $promoService->validate(session('applied_promo.code'), $user, $cartItems, null, \Cart::getTotal(), $currentGroup ? $currentGroup->id : null);
+            if ($res['is_valid']) {
+                $appliedPromo = [
+                    'id' => $res['promo']->id,
+                    'code' => $res['promo']->code,
+                    'title' => $res['promo']->title,
+                    'discount' => $res['discount_amount'],
+                    'discount_formatted' => number_format($res['discount_amount'], 2) . ' ' . $res['promo']->currency_code,
+                    'country_group_id' => $res['promo']->country_group_id,
+                ];
+            } else {
+                session()->forget('applied_promo');
+            }
+        }
+
         return view('site.carts.index', compact(
             'cartItems',
             'user',
@@ -146,7 +165,8 @@ class CartController extends Controller
             'cashback_eligible_user',
             'expected_cashback',
             'cashback_agencies',
-            'cartBv'
+            'cartBv',
+            'appliedPromo'
         ));
     }
 
@@ -227,9 +247,61 @@ class CartController extends Controller
 
     public function draw_cart_dropdown($cart)
     {
-        $total = 0;
+        $count = $cart ? $cart->count() : 0;
+        if ($count == 0) {
+            $html = '
+            <div class="kian-cart-dropdown-header">
+                <div class="kian-cart-header-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--kian-gold); vertical-align: -2px; margin-inline-end: 6px;">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span>' . __('lang.my_cart') . '</span>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <span class="kian-cart-items-count">0 ' . __('lang.items') . '</span>
+                    <button type="button" class="kian-cart-close-btn" aria-label="Close Cart" style="background:none;border:none;color:#94A3B8;font-size:15px;cursor:pointer;padding:2px 6px;line-height:1;"><i class="fa fa-times"></i></button>
+                </div>
+            </div>
+            <div class="kian-cart-empty-state">
+                <div class="kian-cart-empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                </div>
+                <h5>سلة المشتريات فارغة حالياً</h5>
+                <p>لم تقم بإضافة أي منتجات إلى سلتك بعد</p>
+                <a href="' . route('shop.index') . '" class="btn btn-sm btn-gold mt-2" style="border-radius: 999px; padding: 7px 22px; font-weight: 800; background: linear-gradient(135deg, #D4A843 0%, #B8862B 100%) !important; color: #0A0F1D !important; border: none !important; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa fa-shopping-basket mr-1"></i> تصفح المتجر
+                </a>
+            </div>
+            <script>(function(){ if($(".cart-count").length) $(".cart-count").text("0"); if($(".badge-circle").length) $(".badge-circle").text("0"); })()</script>';
+            return json_encode($html);
+        }
+
+        $total = \Cart::getTotal();
+        $currencyCode = function_exists('current_currency_code') ? current_currency_code() : 'EGP';
+        $btnText = app()->getLocale() == 'ar' ? 'عرض السلة / متابعة الطلب' : 'View Cart / Checkout';
         $html = '
-<div class="dropdown-cart-header">'.__('lang.my_cart').'</div>';
+        <div class="kian-cart-dropdown-header">
+            <div class="kian-cart-header-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--kian-gold); vertical-align: -2px; margin-inline-end: 6px;">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>' . __('lang.my_cart') . '</span>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <span class="kian-cart-items-count">' . $count . ' ' . __('lang.items') . '</span>
+                <button type="button" class="kian-cart-close-btn" aria-label="Close Cart" style="background:none;border:none;color:#94A3B8;font-size:15px;cursor:pointer;padding:2px 6px;line-height:1;"><i class="fa fa-times"></i></button>
+            </div>
+        </div>
+        <div class="kian-cart-items-list custom-scrollbar">';
+
         foreach ($cart as $item) {
             $qty = isset($item['quantity']) ? (int)$item['quantity'] : 0;
             $price = isset($item['price']) ? (float)$item['price'] : 0;
@@ -237,41 +309,42 @@ class CartController extends Controller
             $image = isset($item['image']) ? $item['image'] : '';
             $productId = isset($item['product_id']) ? $item['product_id'] : null;
             $href = $productId ? route('product.show', [$productId, 'variation_id' => $item['id']]) : 'javascript:void(0)';
-            $prod_total = $qty * $price;
 
             $html .= '
-                <div class="product">
-                    <div class="product-details">
-                        <h4 class="product-title">
-                            <a href="' . $href . '">' . $name . '</a>
-                        </h4>
-
-                        <span class="cart-product-info">
-                                    <span class="cart-product-qty">' . $qty . '</span> × ' . $price . '
-                                </span>
+            <div class="kian-cart-item product">
+                <figure class="kian-cart-item-img">
+                    <a href="' . $href . '">
+                        <img src="' . $image . '" alt="' . htmlspecialchars($name) . '" width="60" height="60">
+                    </a>
+                </figure>
+                <div class="kian-cart-item-details">
+                    <a href="' . $href . '" class="kian-cart-item-title" title="' . htmlspecialchars($name) . '">' . htmlspecialchars($name) . '</a>
+                    <div class="kian-cart-item-meta">
+                        <span class="kian-cart-item-qty">' . $qty . ' × </span>
+                        <span class="kian-cart-item-price">' . number_format($price, 2) . ' ' . $currencyCode . '</span>
                     </div>
-                    <!-- End .product-details -->
-
-                    <figure class="product-image-container">
-                        <a href="' . $href . '" class="product-image">
-                            <img src="' . $image . '" alt="' . $name . '" alt="product" width="80" height="80">
-                        </a>
-
-                        <a href="javascript:void(0)" onclick="cart_delete_item(' . $item['id'] . ')" class="btn-remove btn-danger text-white" title="Remove Product"><span class="text-danger " >×</span></a>
-                    </figure>
-                </div><script>(function(){$(".cart-count")[0].innerText='.\Cart::getContent()->count().';})</script>';
+                </div>
+                <button type="button" onclick="cart_delete_item(' . $item['id'] . ')" class="kian-cart-item-remove" title="حذف المنتج">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>';
         }
+
         $html .= '
-            <div class="dropdown-cart-total">
-                <span>' . __('lang.total') . ' :</span>
-
-                <span class="cart-total-price float-right">'. \Cart::getTotal() .'</span>
+        </div>
+        <div class="kian-cart-footer">
+            <div class="kian-cart-subtotal">
+                <span class="kian-cart-subtotal-label">' . __('lang.total') . ' / الإجمالي:</span>
+                <span class="kian-cart-subtotal-val">' . number_format($total, 2) . ' ' . $currencyCode . '</span>
             </div>
-            <div class="dropdown-cart-action">
-                                <a href="'.route('cart.list').'" class="btn btn-dark btn-block">'.__('lang.checkout').'</a>
+            <div class="kian-cart-actions">
+                <a href="' . route('cart.products.list') . '" class="kian-submit-btn" style="height: 44px; font-size: 13.5px; border-radius: 10px; background: linear-gradient(135deg, #D4A843 0%, #B8862B 100%) !important; color: #0A0F1D !important; font-weight: 800 !important; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important;">
+                    <i class="fa fa-shopping-cart"></i> ' . $btnText . '
+                </a>
+            </div>
+        </div>
+        <script>(function(){ if($(".cart-count").length) $(".cart-count").text("' . $count . '"); if($(".badge-circle").length) $(".badge-circle").text("' . $count . '"); })()</script>';
 
-                            </div>
-                ';
         return json_encode($html);
     }
 

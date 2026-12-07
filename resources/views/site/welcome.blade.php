@@ -42,38 +42,38 @@
                         {{-- GoLearn Floating Badge Pill --}}
                         <div class="gl-hero-badge">
                             <i class="fa fa-sparkles fa-star" style="color: #6366F1;"></i>
-                            <span>أهلاً بك في منصة <strong style="color: var(--kian-indigo);">KIAN</strong> الرسمية</span>
+                            <span>@lang('lang.welcome_hero_badge')</span>
                         </div>
 
                         {{-- GoLearn Headline with Highlight Word --}}
                         <h1 class="mb-3 font-weight-bold" style="font-family: 'Alexandria', 'Cairo', sans-serif; font-size: clamp(26px, 3.8vw, 44px); line-height: 1.25; color: var(--kian-text-main); letter-spacing: -1px;">
-                            تسوق بذكاء، خطوة بخطوة <br/>
-                            <span class="gl-word">بأعلى جودة</span> وفرص نمو حقيقية
+                            @lang('lang.welcome_hero_title_1') <br/>
+                            <span class="gl-word">@lang('lang.welcome_hero_title_2')</span> @lang('lang.welcome_hero_title_3')
                         </h1>
 
                         {{-- Subtitle --}}
                         <p class="mb-4" style="font-size: 15.5px; line-height: 1.8; color: var(--kian-text-secondary); max-width: 540px;">
-                            اكتشف التشكيلات الحصرية الفاخرة وباقات الأعمال الذكية، مع شحن موثوق، واحتساب فوري لنقاط BV واستحقاقات مالية مباشرة بعملتك المحلية.
+                            @lang('lang.welcome_hero_subtitle')
                         </p>
 
                         {{-- GoLearn Pill CTA Buttons --}}
                         <div class="d-flex flex-wrap align-items-center mb-4" style="gap: 14px;">
                             <a href="{{ route('shop.index') }}" class="gl-cta-primary">
-                                <span>تصفح المنتجات</span>
+                                <span>@lang('lang.browse_products')</span>
                                 <i class="fa fa-arrow-left" style="font-size: 13px;"></i>
                             </a>
                             <a href="{{ route('category.show', 8) }}" class="gl-cta-secondary">
                                 <i class="fa fa-gem" style="color: #F59E0B;"></i>
-                                <span>استكشف باقات كيان</span>
+                                <span>@lang('lang.explore_packages')</span>
                             </a>
                         </div>
 
                         {{-- GoLearn Feature Row --}}
                         <div class="d-flex align-items-center pt-3 flex-wrap" style="gap: 16px; border-top: 1px solid var(--kian-border); font-size: 12px; font-weight: 700; color: var(--kian-text-secondary);">
-                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> أسعار بعملة بلدك</span>
-                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> نقاط BV تضاف فوراً</span>
-                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> شحن وتوصيل موثوق</span>
-                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> دعم وخدمة عملاء 24/7</span>
+                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> @lang('lang.feature_local_currency')</span>
+                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> @lang('lang.feature_instant_bv')</span>
+                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> @lang('lang.feature_reliable_shipping')</span>
+                            <span><i class="fa fa-check-circle mr-1" style="color: var(--kian-success);"></i> @lang('lang.feature_support_247')</span>
                         </div>
                     </div>
                 </div>
@@ -84,10 +84,10 @@
                         {{-- Card Header --}}
                         <div class="text-center mb-3">
                             <div style="font-family: 'Alexandria', 'Cairo', sans-serif; font-weight: 900; font-size: 16.5px; color: var(--kian-text-main);">
-                                رحلتك الذكية مع <span style="color: var(--kian-indigo);">KIAN</span>
+                                @lang('lang.journey_title')
                             </div>
                             <div style="color: var(--kian-text-muted); font-size: 11.5px; margin-top: 2px;">
-                                من أول تسجيل لحد تحقيق أرباحك وعمولاتك
+                                @lang('lang.journey_subtitle')
                             </div>
                         </div>
 
@@ -99,7 +99,7 @@
                                     <i class="fa fa-user-plus"></i>
                                 </div>
                                 <div style="width: 100%; height: 28px; background: linear-gradient(180deg, rgba(99, 102, 241, 0.3), rgba(99, 102, 241, 0.05)); border: 1px solid rgba(99, 102, 241, 0.4); border-bottom: none; border-radius: 6px 6px 0 0;"></div>
-                                <span style="font-size: 10.5px; font-weight: 800; color: var(--kian-indigo); margin-top: 4px;">1. تسجيل</span>
+                                <span style="font-size: 10.5px; font-weight: 800; color: var(--kian-indigo); margin-top: 4px;">@lang('lang.step_1_title')</span>
                             </div>
 
                             {{-- Step 2: تسوق --}}
@@ -108,7 +108,7 @@
                                     <i class="fa fa-shopping-bag"></i>
                                 </div>
                                 <div style="width: 100%; height: 42px; background: linear-gradient(180deg, var(--kian-border), transparent); border: 1px solid var(--kian-border); border-bottom: none; border-radius: 6px 6px 0 0;"></div>
-                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">2. تسوق</span>
+                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">@lang('lang.step_2_title')</span>
                             </div>
 
                             {{-- Step 3: نقاط BV --}}
@@ -117,7 +117,7 @@
                                     <i class="fa fa-gem"></i>
                                 </div>
                                 <div style="width: 100%; height: 58px; background: linear-gradient(180deg, rgba(16, 185, 129, 0.25), transparent); border: 1px solid rgba(16, 185, 129, 0.35); border-bottom: none; border-radius: 6px 6px 0 0;"></div>
-                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">3. نقاط BV</span>
+                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">@lang('lang.step_3_title')</span>
                             </div>
 
                             {{-- Step 4: أرباح وعمولات --}}
@@ -126,7 +126,7 @@
                                     <i class="fa fa-award"></i>
                                 </div>
                                 <div style="width: 100%; height: 75px; background: linear-gradient(180deg, rgba(245, 158, 11, 0.25), transparent); border: 1px solid rgba(245, 158, 11, 0.35); border-bottom: none; border-radius: 6px 6px 0 0;"></div>
-                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">4. أرباحك</span>
+                                <span style="font-size: 10.5px; font-weight: 700; color: var(--kian-text-secondary); margin-top: 4px;">@lang('lang.step_4_title')</span>
                             </div>
                         </div>
 
@@ -142,11 +142,13 @@
                             <div class="p-3" style="background: var(--kian-surface-soft); border: 1px solid var(--kian-border); border-radius: 18px;">
                                 <div class="d-flex align-items-center" style="gap: 14px;">
                                     <a href="{{ route('product.show', $heroProduct->id) }}" style="flex-shrink: 0;">
-                                        <div style="width: 76px; height: 76px; border-radius: 14px; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--kian-border);">
+                                        <div style="width: 82px; height: 82px; border-radius: 16px; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--kian-border); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                                             <img src="{{ $heroImgUrl }}"
                                                  alt="{{ getDataOfLang($heroProduct->product_name) }}"
                                                  loading="eager"
-                                                 style="width: 100%; height: 100%; object-fit: contain; padding: 4px;"
+                                                 style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.4s ease;"
+                                                 onmouseover="this.style.transform='scale(1.1)'"
+                                                 onmouseout="this.style.transform='scale(1.0)'"
                                                  onerror="this.onerror=null; this.src='{{ asset('site/images/kian-product-placeholder.svg') }}';">
                                         </div>
                                     </a>
@@ -182,10 +184,10 @@
 
                                 <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between" style="border-color: var(--kian-border) !important;">
                                     <span style="font-size: 11px; font-weight: 600; color: var(--kian-text-muted);">
-                                        <i class="fa fa-check mr-1 text-success"></i> متوفر للشحن الفوري
+                                        <i class="fa fa-check mr-1 text-success"></i> @lang('lang.available_for_instant_shipping')
                                     </span>
                                     <a href="{{ route('product.show', $heroProduct->id) }}" class="btn btn-sm" style="background: linear-gradient(120deg, #6366F1, #4F46E5); color: #fff; font-weight: 800; border-radius: 999px; font-size: 11px; padding: 4px 14px;">
-                                        عرض المنتج <i class="fa fa-arrow-left mr-1"></i>
+                                        @lang('lang.view_product') <i class="fa fa-arrow-left mr-1"></i>
                                     </a>
                                 </div>
                             </div>
@@ -196,6 +198,37 @@
         </div>
     </section>
 
+    {{-- ================= LIVE INTERACTIVE TICKER (MOVING ELEMENT) ================= --}}
+    <div class="kian-live-ticker-wrap">
+        <div class="kian-ticker-track">
+            <div class="kian-ticker-item"><span class="kian-pulse-dot"></span> <strong>@lang('lang.ticker_integrated_market')</strong></div>
+            <div class="kian-ticker-item">🇸🇦 <strong>السعودية:</strong> ريال سعودي (SAR)</div>
+            <div class="kian-ticker-item">🇦🇪 <strong>الإمارات:</strong> درهم إماراتي (AED)</div>
+            <div class="kian-ticker-item">🇰🇼 <strong>الكويت:</strong> دينار كويتي (KWD)</div>
+            <div class="kian-ticker-item">🇶🇦 <strong>قطر:</strong> ريال قطري (QAR)</div>
+            <div class="kian-ticker-item">🇴🇲 <strong>عمان:</strong> ريال عماني (OMR)</div>
+            <div class="kian-ticker-item">🇧🇭 <strong>البحرين:</strong> دينار بحريني (BHD)</div>
+            <div class="kian-ticker-item">🇯🇴 <strong>الأردن:</strong> دينار أردني (JOD)</div>
+            <div class="kian-ticker-item">🇪🇬 <strong>مصر:</strong> جنيه مصري (EGP)</div>
+            <div class="kian-ticker-item"><i class="fa fa-gem text-success"></i> @lang('lang.ticker_instant_bv')</div>
+            <div class="kian-ticker-item"><i class="fa fa-shield-alt text-primary"></i> @lang('lang.ticker_secure_payment')</div>
+            <!-- Loop duplicate for seamless continuous animation -->
+            <div class="kian-ticker-item"><span class="kian-pulse-dot"></span> <strong>@lang('lang.ticker_integrated_market')</strong></div>
+            <div class="kian-ticker-item">🇸🇦 <strong>السعودية:</strong> ريال سعودي (SAR)</div>
+            <div class="kian-ticker-item">🇦🇪 <strong>الإمارات:</strong> درهم إماراتي (AED)</div>
+            <div class="kian-ticker-item">🇰🇼 <strong>الكويت:</strong> دينار كويتي (KWD)</div>
+            <div class="kian-ticker-item">🇶🇦 <strong>قطر:</strong> ريال قطري (QAR)</div>
+            <div class="kian-ticker-item">🇴🇲 <strong>عمان:</strong> ريال عماني (OMR)</div>
+            <div class="kian-ticker-item">🇧🇭 <strong>البحرين:</strong> دينار بحريني (BHD)</div>
+            <div class="kian-ticker-item">🇯🇴 <strong>الأردن:</strong> دينار أردني (JOD)</div>
+            <div class="kian-ticker-item">🇪🇬 <strong>مصر:</strong> جنيه مصري (EGP)</div>
+            <div class="kian-ticker-item"><i class="fa fa-gem text-success"></i> @lang('lang.ticker_instant_bv')</div>
+        </div>
+    </div>
+
+    {{-- Featured Promo Codes Banner --}}
+    @include('site.promo_codes.partials.featured_banner')
+
     {{-- ================= 2. TRUST HIGHLIGHTS BAR ================= --}}
     <section class="container mb-4">
         <div class="row" style="row-gap: 12px;">
@@ -205,8 +238,8 @@
                         <i class="fa fa-truck-fast fa-truck"></i>
                     </div>
                     <div>
-                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">شحن سريع وموثوق</h6>
-                        <small style="font-size: 11px; color: var(--kian-text-secondary);">توصيل مباشر لباب المنزل</small>
+                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">@lang('lang.trust_shipping_title')</h6>
+                        <small style="font-size: 11px; color: var(--kian-text-secondary);">@lang('lang.trust_shipping_desc')</small>
                     </div>
                 </div>
             </div>
@@ -217,8 +250,8 @@
                         <i class="fa fa-gem"></i>
                     </div>
                     <div>
-                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">نقاط BV واستحقاقات</h6>
-                        <small style="font-size: 11px; color: var(--kian-text-secondary);">توازن ومكافآت معتمدة</small>
+                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">@lang('lang.trust_bv_title')</h6>
+                        <small style="font-size: 11px; color: var(--kian-text-secondary);">@lang('lang.trust_bv_desc')</small>
                     </div>
                 </div>
             </div>
@@ -229,8 +262,8 @@
                         <i class="fa fa-shield-alt"></i>
                     </div>
                     <div>
-                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">دفع آمن 100%</h6>
-                        <small style="font-size: 11px; color: var(--kian-text-secondary);">فواتير رسمية ومحافظ رقمية</small>
+                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">@lang('lang.trust_payment_title')</h6>
+                        <small style="font-size: 11px; color: var(--kian-text-secondary);">@lang('lang.trust_payment_desc')</small>
                     </div>
                 </div>
             </div>
@@ -241,8 +274,8 @@
                         <i class="fa fa-headset"></i>
                     </div>
                     <div>
-                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">دعم متواصل للأعضاء</h6>
-                        <small style="font-size: 11px; color: var(--kian-text-secondary);">استشارات ومتابعة مستمرة</small>
+                        <h6 class="mb-0 font-weight-bold" style="font-size: 13px; color: var(--kian-text-main);">@lang('lang.trust_support_title')</h6>
+                        <small style="font-size: 11px; color: var(--kian-text-secondary);">@lang('lang.trust_support_desc')</small>
                     </div>
                 </div>
             </div>
@@ -253,11 +286,11 @@
     <section class="container mb-4">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
-                <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo); letter-spacing: 0.04em;">تصفح حسب الفئات</span>
-                <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">أقسام متجر كيان</h2>
+                <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo); letter-spacing: 0.04em;">@lang('lang.browse_by_categories')</span>
+                <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">@lang('lang.kian_store_categories')</h2>
             </div>
             <a href="{{ route('shop.index') }}" class="kian-btn-secondary" style="font-size: 12px; padding: 6px 14px;">
-                عرض الكل <i class="fa fa-arrow-left ml-1"></i>
+                @lang('lang.view_all') <i class="fa fa-arrow-left ml-1"></i>
             </a>
         </div>
 
@@ -275,7 +308,7 @@
                             {{ getDataOfLang($cat->name) }}
                         </h3>
                         <span class="kian-category-count">
-                            {{ $cat->products()->count() }} منتج وباقة
+                            {{ $cat->products()->count() }} @lang('lang.products_and_packages')
                         </span>
                     </a>
                 </div>
@@ -288,11 +321,11 @@
         <section class="container mb-4">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <div>
-                    <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo);">اختيارات مميزة</span>
-                    <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">المنتجات الأكثر طلباً</h2>
+                    <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo);">@lang('lang.featured_picks')</span>
+                    <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">@lang('lang.most_popular_products')</h2>
                 </div>
                 <a href="{{ route('shop.index') }}" class="kian-btn-primary" style="font-size: 12px; padding: 6px 16px;">
-                    تسوق الكتالوج كاملاً <i class="fa fa-arrow-left ml-1"></i>
+                    @lang('lang.shop_full_catalog') <i class="fa fa-arrow-left ml-1"></i>
                 </a>
             </div>
 
@@ -342,10 +375,10 @@
 
                             <div class="kian-card-actions">
                                 <a href="{{ route('product.show', $prod->id) }}" class="kian-btn-cart">
-                                    <span>عرض التفاصيل</span> <i class="fa fa-arrow-left"></i>
+                                    <span>@lang('lang.view_details')</span> <i class="fa fa-arrow-left"></i>
                                 </a>
                                 @if(\Illuminate\Support\Facades\Auth::check() && $var)
-                                    <button type="button" onclick="instant_add_to_cart({{ $var->id }})" class="kian-btn-icon-only" title="إضافة سريعة للسلة" aria-label="Add to cart">
+                                    <button type="button" onclick="instant_add_to_cart({{ $var->id }})" class="kian-btn-icon-only" title="@lang('lang.quick_add_to_cart')" aria-label="Add to cart">
                                         <i class="fa fa-shopping-cart"></i>
                                     </button>
                                 @endif
@@ -364,13 +397,13 @@
                 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap" style="gap: 12px;">
                     <div>
                         <span class="kian-badge-bv font-weight-bold mb-1 d-inline-flex">
-                            <i class="fa fa-gem"></i> باقات كيان الحصرية
+                            <i class="fa fa-gem"></i> @lang('lang.kian_exclusive_packages')
                         </span>
-                        <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 24px;">باقات العضوية والاستثمار التجاري</h2>
-                        <p class="m-0" style="color: var(--kian-text-secondary); font-size: 13px;">مجموعات منتجات راقية تمنحك استحقاق شيكات التوازن ونقاط BV التسويقية بعملتك المحلية.</p>
+                        <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 24px;">@lang('lang.membership_and_business_packages')</h2>
+                        <p class="m-0" style="color: var(--kian-text-secondary); font-size: 13px;">@lang('lang.membership_packages_desc')</p>
                     </div>
                     <a href="{{ route('category.show', 8) }}" class="kian-btn-gold" style="font-size: 13px; padding: 8px 18px;">
-                        عرض جميع الباقات <i class="fa fa-arrow-left ml-1"></i>
+                        @lang('lang.view_all_packages') <i class="fa fa-arrow-left ml-1"></i>
                     </a>
                 </div>
 
@@ -387,7 +420,7 @@
 
                                 <div class="kian-package-body">
                                     <div class="my-2">
-                                        <span class="d-block" style="font-size: 11px; font-weight: 700; color: var(--kian-text-secondary);">سعر الباقة لمنطقتك:</span>
+                                        <span class="d-block" style="font-size: 11px; font-weight: 700; color: var(--kian-text-secondary);">@lang('lang.package_price_for_your_region')</span>
                                         <span style="font-size: 26px; font-weight: 900; color: var(--kian-text-main);">
                                             {{ number_format($pkg->getPriceForGroup(), 2) }}
                                             <small style="font-size: 14px; font-weight: 700; color: var(--kian-indigo);">{{ $pkg->getCurrencyCodeForGroup() }}</small>
@@ -400,7 +433,7 @@
 
                                     <div class="mt-auto">
                                         <a href="{{ route('product.show', $pkg->id) }}" class="kian-btn-gold w-100" style="font-size: 13px; padding: 10px;">
-                                            <i class="fa fa-info-circle mr-1"></i> عرض تفاصيل الباقة
+                                            <i class="fa fa-info-circle mr-1"></i> @lang('lang.view_package_details')
                                         </a>
                                     </div>
                                 </div>
@@ -417,15 +450,15 @@
         <div class="p-4 p-lg-4" style="background: var(--kian-grad-dark); border-radius: var(--kian-radius-lg); color: #FFFFFF; box-shadow: var(--kian-shadow-md); border: 1px solid rgba(255, 255, 255, 0.08);">
             <div class="row align-items-center">
                 <div class="col-lg-8 mb-3 mb-lg-0">
-                    <span class="d-inline-block font-weight-bold mb-2 px-2 py-1" style="background: rgba(212, 168, 67, 0.2); color: #F3D58A; border-radius: 4px; font-size: 11px; letter-spacing: 0.05em;">عن علامة كيان</span>
+                    <span class="d-inline-block font-weight-bold mb-2 px-2 py-1" style="background: rgba(212, 168, 67, 0.2); color: #F3D58A; border-radius: 4px; font-size: 11px; letter-spacing: 0.05em;">@lang('lang.about_kian_brand')</span>
                     <h2 class="text-white font-weight-bold mb-2" style="font-size: 22px;">Creed Organization — KIAN</h2>
                     <p class="mb-0" style="font-size: 14px; line-height: 1.7; color: #CBD5E1;">
-                        منظومة متكاملة للتجارة الإلكترونية والتسويق الحديث، تجمع بين توفير منتجات استهلاكية راقية وباقات أعمال معتمدة، مع تمكين شركائنا عبر خطط عمولات متعددة الدول ونقاط BV موحدة.
+                        @lang('lang.about_kian_summary')
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-right">
                     <a href="{{ route('about') }}" class="kian-btn-gold" style="font-size: 13px; padding: 10px 20px;">
-                        <i class="fa fa-building mr-1"></i> اقرأ المزيد عنا
+                        <i class="fa fa-building mr-1"></i> @lang('lang.read_more_about_us')
                     </a>
                 </div>
             </div>
@@ -468,8 +501,8 @@
         <section class="container mb-4 pb-2">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <div>
-                    <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo);">الأخبار والفعاليات</span>
-                    <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">آخر مستجدات منظومة كيان</h2>
+                    <span class="font-weight-bold d-block" style="font-size: 12px; color: var(--kian-indigo);">@lang('lang.news_and_events')</span>
+                    <h2 class="font-weight-bold m-0" style="color: var(--kian-text-main); font-size: 22px;">@lang('lang.latest_kian_updates')</h2>
                 </div>
             </div>
 

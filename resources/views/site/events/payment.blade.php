@@ -55,7 +55,7 @@
                                             <input type="file" name="proof_image" class="form-control" accept="image/*" required>
                                         </div>
 
-                                        <button type="submit" class="btn btn-primary btn-block">@lang('lang.submit_payment')</button>
+                                        <button type="submit" class="kian-submit-btn">@lang('lang.submit_payment')</button>
                                     </form>
                                 </div>
                             </div>

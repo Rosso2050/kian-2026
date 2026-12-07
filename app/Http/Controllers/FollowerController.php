@@ -12,6 +12,7 @@ use App\Entities\City;
 use App\Entities\Country;
 use App\Entities\Follower;
 use App\Entities\Govern;
+use App\Entities\State;
 use App\Entities\FollowerDist;
 use App\Entities\FollowerStatus;
 use App\Entities\User;
@@ -39,10 +40,10 @@ class FollowerController extends Controller
     {
         $user = Auth::user();
         $totals = Follower::
-        select('country_id', 'city_id', 'buyed', DB::raw('count(*) as total'))
+        select('country_id', 'governorate_id', 'city_id', 'buyed', DB::raw('count(*) as total'))
             ->where('buyed', 0)
-            ->with(['country', 'city'])
-            ->groupBy('city_id')
+            ->with(['Country', 'Governorate', 'City'])
+            ->groupBy('country_id', 'governorate_id', 'city_id')
             ->get();
 
 
@@ -60,11 +61,19 @@ class FollowerController extends Controller
             'count' => 'required|numeric|min:1|max:500',
             'city_id' => 'required|numeric',
             'country_id' => 'required|numeric',
+            'governorate_id' => 'nullable|numeric',
         ]);
         $user = Auth::user();
-        if (is_null(City::findorfail($request->city_id)) || is_null(Country::findorfail($request->country_id))) {
+        if (is_null(City::find($request->city_id)) || is_null(Country::find($request->country_id))) {
             return back()->withErrors([__('lang.error')]);
         }
+
+        $governorate_id = $request->governorate_id;
+        if (!$governorate_id) {
+            $governorate_id = City::where('id', $request->city_id)->value('state_id')
+                ?: State::where('country_id', $request->country_id)->value('id');
+        }
+
         $cost = FollowerPrice;
 
 
@@ -72,7 +81,7 @@ class FollowerController extends Controller
         $balance_pc = $this->transaction->balance($user, 'pc');
 
 
-        $res = available_followers($request->city_id);
+        $res = available_followers($request->city_id, $governorate_id);
         if ($res < $request->count) {
             return back()->withErrors(['العدد المطلوب غير متوفر']);
         }
@@ -87,7 +96,7 @@ class FollowerController extends Controller
         try {
             ini_set('max_execution_time', 90);
             DB::transaction(function () use (
-                $request, $fees, $user, $res, $balance_em, $balance_pc
+                $request, $fees, $user, $res, $balance_em, $balance_pc, $governorate_id
             ) {
 
                 if ($fees <= $balance_em) {
@@ -111,7 +120,13 @@ class FollowerController extends Controller
 //                    );
 //                }
 
-                $to_be_transfered = Follower::where('buyed', 0)->where('city_id', $request->city_id)->orderBy('created_at', 'ASC')->limit($request->count)->get();
+                $followerQuery = Follower::where('buyed', 0)
+                    ->where('country_id', $request->country_id)
+                    ->where('city_id', $request->city_id);
+                if ($governorate_id) {
+                    $followerQuery->where('governorate_id', $governorate_id);
+                }
+                $to_be_transfered = $followerQuery->orderBy('created_at', 'ASC')->limit($request->count)->get();
                 foreach ($to_be_transfered as $to_be_trans_item) {
                     FollowerDist::create(['owner_id' => $user->id, 'follower_id' => $to_be_trans_item->id]);
                     $to_be_trans_item->update(['buyed' => 1]);
@@ -320,14 +335,14 @@ class FollowerController extends Controller
             return back();
         }
         $totals = Follower::
-        select('country_id', 'city_id', 'buyed', DB::raw('count(*) as total'))
+        select('country_id', 'governorate_id', 'city_id', 'buyed', DB::raw('count(*) as total'))
             ->where('buyed', 0)
-            ->with(['country', 'city'])
-            ->groupBy('city_id')
+            ->with(['Country', 'Governorate', 'City'])
+            ->groupBy('country_id', 'governorate_id', 'city_id')
             ->get();
         $followers = FollowerDist::
         where('owner_id', $user->id)
-            ->with('Follower')->get();
+            ->with(['Follower.Country', 'Follower.Governorate', 'Follower.City'])->get();
 //        $followers = FollowerDist::
 //        where(function ($q) use ($user) {
 //            $q->where('owner_id', $user->id)

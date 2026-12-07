@@ -57,6 +57,7 @@
                     <th>@lang('lang.fullname')</th>
                     <th>@lang('lang.mobile')</th>
                     <th>@lang('lang.country')</th>
+                    <th>@lang('lang.governorate')</th>
                     <th>@lang('lang.city')</th>
                     <th>@lang('lang.value')</th>
                 </tr>
@@ -78,8 +79,9 @@
                         </td>
                         <td>{{ optional($dist->Follower)->fullname }}</td>
                         <td>{{ optional($dist->Follower)->mobile }}</td>
-                        <td>{{ optional(optional($dist->Follower)->Country)['name_'.app()->getLocale()] }}</td>
-                        <td>{{ optional(optional($dist->Follower)->City)['name_'.app()->getLocale()] }}</td>
+                        <td>{{ optional(optional($dist->Follower)->Country)['name_'.app()->getLocale()] ?? optional(optional($dist->Follower)->Country)->name_ar ?? '-' }}</td>
+                        <td>{{ optional(optional($dist->Follower)->Governorate)->name ?? (app()->getLocale() == 'en' ? (optional(optional($dist->Follower)->Governorate)->name_en ?: optional(optional($dist->Follower)->Governorate)->name) : optional(optional($dist->Follower)->Governorate)->name) ?? optional(optional($dist->Follower)->City)->name_ar ?? '-' }}</td>
+                        <td>{{ optional(optional($dist->Follower)->City)['name_'.app()->getLocale()] ?? optional(optional($dist->Follower)->City)->name_ar ?? '-' }}</td>
                         <td>0</td>
                     </tr>
                 @endforeach

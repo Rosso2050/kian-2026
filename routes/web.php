@@ -166,7 +166,11 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
             Route::post('update-cart', 'CartController@updateCart')->name('cart.update');
             Route::post('remove', 'CartController@removeCart')->name('cart.remove');
             Route::post('clear', 'CartController@clearAllCart')->name('cart.clear');
+            Route::post('apply-promo', 'Web\PromoCodeWebController@apply')->name('cart.promo.apply');
+            Route::post('remove-promo', 'Web\PromoCodeWebController@remove')->name('cart.promo.remove');
         });
+        Route::get('/promo/{code}', 'Web\PromoCodeWebController@show')->name('site.promo.show');
+        Route::get('/promo-details-json/{code}', 'Web\PromoCodeWebController@detailsJson')->name('site.promo.details_json');
         Route::get('logout', 'ToolsController@logout');
 
         ################# ADMIN AREA #############################
@@ -180,9 +184,9 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
                 Route::get('/create', 'Admin\CountryGroupManagementController@create')->name('admin.country_groups.create');
                 Route::post('/store', 'Admin\CountryGroupManagementController@store')->name('admin.country_groups.store');
                 Route::get('/{id}/edit', 'Admin\CountryGroupManagementController@edit')->name('admin.country_groups.edit');
-                Route::post('/{id}/update', 'Admin\CountryGroupManagementController@update')->name('admin.country_groups.update');
+                Route::match(['post', 'put'], '/{id}/update', 'Admin\CountryGroupManagementController@update')->name('admin.country_groups.update');
                 Route::get('/countries/manage', 'Admin\CountryGroupManagementController@countries')->name('admin.country_groups.countries');
-                Route::post('/countries/{id}/update', 'Admin\CountryGroupManagementController@updateCountry')->name('admin.country_groups.countries.update');
+                Route::match(['post', 'put'], '/countries/{id}/update', 'Admin\CountryGroupManagementController@updateCountry')->name('admin.country_groups.countries.update');
             });
 
             Route::group(['prefix' => 'currencies'], function () {
@@ -190,8 +194,8 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
                 Route::get('/create', 'Admin\CurrencyManagementController@create')->name('admin.currencies.create');
                 Route::post('/store', 'Admin\CurrencyManagementController@store')->name('admin.currencies.store');
                 Route::get('/{id}/edit', 'Admin\CurrencyManagementController@edit')->name('admin.currencies.edit');
-                Route::post('/{id}/update', 'Admin\CurrencyManagementController@update')->name('admin.currencies.update');
-                Route::post('/{id}/rate', 'Admin\CurrencyManagementController@updateRate')->name('admin.currencies.update_rate');
+                Route::match(['post', 'put'], '/{id}/update', 'Admin\CurrencyManagementController@update')->name('admin.currencies.update');
+                Route::match(['post', 'put'], '/{id}/rate', 'Admin\CurrencyManagementController@updateRate')->name('admin.currencies.update_rate');
                 Route::get('/{id}/history', 'Admin\CurrencyManagementController@rateHistory')->name('admin.currencies.history');
             });
 
@@ -200,14 +204,14 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
                 Route::get('/create', 'Admin\CommissionPlanManagementController@create')->name('admin.commission_plans.create');
                 Route::post('/store', 'Admin\CommissionPlanManagementController@store')->name('admin.commission_plans.store');
                 Route::get('/{id}/edit', 'Admin\CommissionPlanManagementController@edit')->name('admin.commission_plans.edit');
-                Route::post('/{id}/update', 'Admin\CommissionPlanManagementController@update')->name('admin.commission_plans.update');
+                Route::match(['post', 'put'], '/{id}/update', 'Admin\CommissionPlanManagementController@update')->name('admin.commission_plans.update');
                 Route::post('/{id}/activate', 'Admin\CommissionPlanManagementController@activate')->name('admin.commission_plans.activate');
             });
 
             Route::group(['prefix' => 'regional-pricing'], function () {
                 Route::get('/', 'Admin\RegionalPricingManagementController@index')->name('admin.regional_pricing.index');
                 Route::get('/{productId}/{groupId}/edit', 'Admin\RegionalPricingManagementController@edit')->name('admin.regional_pricing.edit');
-                Route::post('/{productId}/{groupId}/update', 'Admin\RegionalPricingManagementController@update')->name('admin.regional_pricing.update');
+                Route::match(['post', 'put'], '/{productId}/{groupId}/update', 'Admin\RegionalPricingManagementController@update')->name('admin.regional_pricing.update');
                 Route::post('/batch-sync', 'Admin\RegionalPricingManagementController@batchSync')->name('admin.regional_pricing.batch_sync');
                 Route::post('/{productId}/{groupId}/toggle-visibility', 'Admin\RegionalPricingManagementController@toggleVisibility')->name('admin.regional_pricing.toggle_visibility');
             });
@@ -747,6 +751,20 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
                 Route::delete('/image/{id}', 'SystemIssueController@deleteImage')->name('be.system-issues.delete-image');
                 Route::delete('/recording/{id}', 'SystemIssueController@deleteRecording')->name('be.system-issues.delete-recording');
             });
+
+            # Promo Codes
+            Route::group(['prefix' => 'promo-codes', 'namespace' => 'Backend'], function () {
+                Route::get('/', 'PromoCodeController@index')->name('admin.promo_codes.index');
+                Route::get('/create', 'PromoCodeController@create')->name('admin.promo_codes.create');
+                Route::post('/store', 'PromoCodeController@store')->name('admin.promo_codes.store');
+                Route::get('/report', 'PromoCodeController@report')->name('admin.promo_codes.report');
+                Route::get('/report/export', 'PromoCodeController@exportReport')->name('admin.promo_codes.report.export');
+                Route::get('/{id}/edit', 'PromoCodeController@edit')->name('admin.promo_codes.edit');
+                Route::match(['post', 'put'], '/{id}/update', 'PromoCodeController@update')->name('admin.promo_codes.update');
+                Route::match(['post', 'delete'], '/{id}/destroy', 'PromoCodeController@destroy')->name('admin.promo_codes.destroy');
+                Route::post('/{id}/toggle-status', 'PromoCodeController@toggleStatus')->name('admin.promo_codes.toggle_status');
+                Route::post('/{id}/toggle-featured', 'PromoCodeController@toggleFeatured')->name('admin.promo_codes.toggle_featured');
+            });
         });
 
 
@@ -769,6 +787,7 @@ Route::get('/verify_pin_exist', 'ToolsController@verify_pin_exist')->name('verif
 Route::get('/show_pin_creation_form', 'ToolsController@show_pin_creation_form')->name('show_pin_creation_form');
 Route::get('/get_available_nodes', 'ToolsController@get_available_nodes')->name('get_available_nodes');
 Route::get('/get_cities', 'ToolsController@get_cities')->name('get_cities');
+Route::get('/get_governorates', 'ToolsController@get_governorates')->name('get_governorates');
 Route::get('/get_related_categories/{type}', 'ToolsController@get_related_categories')->name('get_related_categories');
 Route::get('/images/pagination/{gallery_id}', 'ToolsController@images_pagination')->name('images_pagination');
 

@@ -248,6 +248,27 @@ class ShopController extends Controller
             $request->merge(['selected_courses_clean' => []]);
         }
         // ===========================================
+        // Validate Promo Code
+        $promoCodeInput = trim((string) $request->input('promo_code', session('applied_promo.code', '')));
+        $promoDiscount = 0;
+        $promoModel = null;
+        /** @var \App\Services\PromoCodeService $promoService */
+        $promoService = app(\App\Services\PromoCodeService::class);
+
+        if ($promoCodeInput !== '') {
+            $currentGroup = function_exists('current_country_group') ? current_country_group() : null;
+            $currentGroupId = $currentGroup ? (int)$currentGroup->id : null;
+            $promoValidation = $promoService->validate($promoCodeInput, $user, $cartItems, $paymentMethod, (float) $cost, $currentGroupId);
+
+            if (!$promoValidation['is_valid']) {
+                return back()->withErrors([$promoValidation['error_reason']])->withInput();
+            }
+
+            $promoDiscount = (float) $promoValidation['discount_amount'];
+            $promoModel = $promoValidation['promo'];
+        }
+        $discountedCost = max(0, (float) $cost - (float) $promoDiscount);
+        // ===========================================
 
         if ($paymentMethod == 'ec') {
 
@@ -266,14 +287,14 @@ class ShopController extends Controller
                 }
             }
 
-            $payable = max((float) $cost - (float) $cashbackAmount, 0);
+            $payable = max((float) $discountedCost - (float) $cashbackAmount, 0);
 
             if ($payable > $balance && $user->id != ADMINUID) {
                 return back()->withErrors([__('lang.Not enough credit for operation')]);
             }
 
             DB::transaction(function () use (
-                $request, $user, $orderItems, $cost, $bv, $transaction_type, $cashbackAmount, $replaceCashback
+                $request, $user, $orderItems, $cost, $discountedCost, $promoDiscount, $promoModel, $promoService, $bv, $transaction_type, $cashbackAmount, $replaceCashback
             ) {
 
                 $order = $this->order->createUserOrder(
@@ -290,6 +311,16 @@ class ShopController extends Controller
                     $request->suit_hours
                 );
 
+                if ($promoModel && $promoDiscount > 0) {
+                    $order->update([
+                        'promo_code_id' => $promoModel->id,
+                        'promo_code' => $promoModel->code,
+                        'discount_amount' => $promoDiscount,
+                    ]);
+                    $promoService->recordUsage($promoModel, $order, $user, $cost, $promoDiscount, $discountedCost, 'ec', $order->buyer_country_group_id);
+                    session()->forget('applied_promo');
+                }
+
                 $transferType = $user->getTransactionIdByKey('direct_transfer');
 
                 if ($replaceCashback && $cashbackAmount > 0) {
@@ -304,11 +335,11 @@ class ShopController extends Controller
                     );
                 }
 
-                // 2) Full package price (not reduced)
+                // 2) Package price after promo discount
                 $this->transaction->addTransaction(
                     $user->id,
                     0,
-                    (float) $cost,
+                    (float) $discountedCost,
                     $bv * -1,
                     $transaction_type,
                     $order->id
@@ -360,7 +391,8 @@ class ShopController extends Controller
             }
 
             DB::transaction(function () use (
-                $request, $user, $orderItems, $prepare_order_pc, $bv, $transaction_type
+                $request, $user, $orderItems, $prepare_order_pc, $bv, $transaction_type,
+                $cost, $discountedCost, $promoDiscount, $promoModel, $promoService
             ) {
 
                 $order = $this->order->createUserOrder(
@@ -376,6 +408,24 @@ class ShopController extends Controller
                     $request->other_person_mobile,
                     $request->suit_hours
                 );
+
+                if ($promoModel && $promoDiscount > 0) {
+                    $order->update([
+                        'promo_code_id' => $promoModel->id,
+                        'promo_code' => $promoModel->code,
+                        'discount_amount' => (float) $promoDiscount,
+                    ]);
+                    $activeCountryGroup = function_exists('current_country_group') ? current_country_group() : null;
+                    $promoService->recordUsage(
+                        $promoModel,
+                        $user,
+                        $order,
+                        $cost,
+                        $promoDiscount,
+                        $activeCountryGroup ? $activeCountryGroup->id : null
+                    );
+                    session()->forget('applied_promo');
+                }
 
                 $bv = $bv * -1;
 
@@ -418,9 +468,9 @@ class ShopController extends Controller
                 return back()->withErrors([__('lang.cashback_replace_ec_only')]);
             }
 
-            $coupon_discount = $this->get_coupon_discount($user, $cost);
+            $coupon_discount = $this->get_coupon_discount($user, $discountedCost);
             $ec_balance = $user->balance('ec');
-            $diff = $cost - $coupon_discount;
+            $diff = $discountedCost - $coupon_discount;
 
             if ($coupon_discount == 0 || $ec_balance < $diff) {
                 return back()->withErrors([__('lang.Invalid Payment Method!')]);
@@ -429,8 +479,8 @@ class ShopController extends Controller
             $transaction_type = $user->getTransactionIdByKey('pc_purchases');
 
             DB::transaction(function () use (
-                $request, $user, $orderItems, $cost, $bv,
-                $transaction_type, $diff, $coupon_discount
+                $request, $user, $orderItems, $cost, $discountedCost, $promoDiscount,
+                $promoModel, $promoService, $bv, $transaction_type, $diff, $coupon_discount
             ) {
 
                 addTransaction($user->id, 0, $diff, 0, 1, null, 'buy_pc_for_coupon');
@@ -455,10 +505,28 @@ class ShopController extends Controller
                     $request->suit_hours
                 );
 
+                if ($promoModel && $promoDiscount > 0) {
+                    $order->update([
+                        'promo_code_id' => $promoModel->id,
+                        'promo_code' => $promoModel->code,
+                        'discount_amount' => (float) $promoDiscount,
+                    ]);
+                    $activeCountryGroup = function_exists('current_country_group') ? current_country_group() : null;
+                    $promoService->recordUsage(
+                        $promoModel,
+                        $user,
+                        $order,
+                        $cost,
+                        $promoDiscount,
+                        $activeCountryGroup ? $activeCountryGroup->id : null
+                    );
+                    session()->forget('applied_promo');
+                }
+
                 $this->transaction->addTransaction(
                     $user->id,
                     0,
-                    $cost,
+                    $discountedCost,
                     $bv * -1,
                     $transaction_type,
                     $order->id
@@ -503,7 +571,12 @@ class ShopController extends Controller
             }
 
             $cartSnapshot = [
-                'cost' => (float) $cost,
+                'cost' => (float) $discountedCost,
+                'original_cost' => (float) $cost,
+                'discount_amount' => (float) $promoDiscount,
+                'promo_code_id' => $promoModel ? $promoModel->id : null,
+                'promo_code' => $promoModel ? $promoModel->code : null,
+                'country_group_id' => (function_exists('current_country_group') && current_country_group()) ? current_country_group()->id : null,
                 'bv' => (float) $bv,
                 'items' => $snapshotItems,
                 'shipping' => [
@@ -522,7 +595,7 @@ class ShopController extends Controller
             $payment = FawaterkPayment::create([
                 'user_id' => $user->id,
                 'status' => 'pending',
-                'amount' => (float) $cost,
+                'amount' => (float) $discountedCost,
                 'currency' => config('services.fawaterk.currency', 'EGP'),
                 'cart_snapshot' => $cartSnapshot,
             ]);
@@ -532,7 +605,7 @@ class ShopController extends Controller
             $lastName = $nameParts[1] ?? $firstName;
 
             $apiPayload = [
-                'cartTotal' => (string) round((float) $cost, 2),
+                'cartTotal' => (string) round((float) $discountedCost, 2),
                 'currency' => config('services.fawaterk.currency', 'EGP'),
                 'customer' => [
                     'first_name' => $firstName,

@@ -37,6 +37,9 @@ class Order extends Model
         'exchange_rate_to_egp',
         'order_total',
         'order_total_egp',
+        'promo_code_id',
+        'promo_code',
+        'discount_amount',
     ];
 
     protected $dates = ['timestamp'];
@@ -146,5 +149,15 @@ class Order extends Model
             'order_id',
             'product_id'
         );
+    }
+
+    public function promoCode()
+    {
+        return $this->belongsTo(\App\Entities\PromoCode::class, 'promo_code_id')->withTrashed();
+    }
+
+    public function promoUsage()
+    {
+        return $this->hasOne(\App\Entities\PromoCodeUsage::class, 'order_id');
     }
 }

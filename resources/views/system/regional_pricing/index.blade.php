@@ -30,9 +30,9 @@
             <form method="GET" action="{{ route('admin.regional_pricing.index') }}" class="row align-items-end">
                 <div class="col-md-3 mb-2 mb-md-0">
                     <label class="small font-weight-bold text-dark mb-1">المجموعة الإقليمية النشطة:</label>
-                    <select name="group_id" class="form-control font-weight-bold" onchange="this.form.submit()">
+                    <select name="group_id" class="form-control font-weight-bold" onchange="this.form.submit()" style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700; border: 1.5px solid #cbd5e1;">
                         @foreach($groups as $g)
-                            <option value="{{ $g->id }}" {{ $selectedGroup && $selectedGroup->id == $g->id ? 'selected' : '' }}>
+                            <option value="{{ $g->id }}" {{ $selectedGroup && $selectedGroup->id == $g->id ? 'selected' : '' }} style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700;">
                                 {{ $g->name_ar }} ({{ $g->effective_currency_code }})
                                 @if($g->is_default) [الافتراضية] @endif
                             </option>
@@ -40,22 +40,26 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-2 mb-md-0">
+                <div class="col-md-4 mb-2 mb-md-0">
                     <label class="small font-weight-bold text-dark mb-1">القسم / التصنيف:</label>
-                    <select name="cat_id" class="form-control" onchange="this.form.submit()">
-                        <option value="">-- جميع الأقسام --</option>
+                    <select name="cat_id" class="form-control font-weight-bold" onchange="this.form.submit()" style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700; border: 1.5px solid #cbd5e1;">
+                        <option value="" style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700;">-- جميع الأقسام والتصنيفات --</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" {{ $selectedCatId == $cat->id ? 'selected' : '' }}>
-                                {{ $cat->cat_name }}
+                            @php
+                                $catName = getDataOfLang($cat->name) ?: ($cat->name_ar ?? $cat->name_en ?? ('قسم ' . $cat->id));
+                                $isPkg = ($cat->id == 8);
+                            @endphp
+                            <option value="{{ $cat->id }}" {{ $selectedCatId !== null && $selectedCatId !== '' && $selectedCatId == $cat->id ? 'selected' : '' }} style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700;">
+                                {{ $catName }} {{ $isPkg ? '★ (الباقات)' : '' }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                <div class="col-md-4 mb-2 mb-md-0">
+                <div class="col-md-3 mb-2 mb-md-0">
                     <label class="small font-weight-bold text-dark mb-1">بحث بالاسم أو الكود:</label>
                     <div class="input-group">
-                        <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="اسم المنتج أو الكود...">
+                        <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="اسم المنتج، الباقة أو الكود..." style="color: #000000 !important; background-color: #ffffff !important; font-weight: 600; border: 1.5px solid #cbd5e1;">
                         <div class="input-group-append">
                             <button class="btn btn-primary" type="submit">
                                 <i class="fa fa-search"></i>
@@ -65,9 +69,9 @@
                 </div>
 
                 <div class="col-md-2 text-md-left">
-                    @if(request('search') || request('cat_id'))
-                        <a href="{{ route('admin.regional_pricing.index', ['group_id' => $selectedGroup->id]) }}" class="btn btn-sm btn-link text-danger">
-                            <i class="fa fa-times mr-1"></i> إعادة ضبط
+                    @if(request('search') || (request('cat_id') !== null && request('cat_id') !== ''))
+                        <a href="{{ route('admin.regional_pricing.index', ['group_id' => $selectedGroup->id]) }}" class="btn btn-sm btn-link text-danger font-weight-bold">
+                            <i class="fa fa-times mr-1"></i> إلغاء الفلتر
                         </a>
                     @endif
                 </div>
@@ -132,11 +136,40 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <div class="font-weight-bold text-dark">{{ $product->product_name }}</div>
-                                    <small class="text-monospace text-muted">{{ $product->product_code }}</small>
+                                    @php
+                                        $rawName = $product->product_name;
+                                        $decoded = is_string($rawName) ? json_decode($rawName, true) : (is_array($rawName) ? $rawName : null);
+                                        $arName = is_array($decoded) ? ($decoded['ar'] ?? '') : '';
+                                        $enName = is_array($decoded) ? ($decoded['en'] ?? '') : '';
+                                        $primaryName = getDataOfLang($rawName) ?: ($arName ?: ($enName ?: $rawName));
+                                        $secondaryName = (app()->getLocale() == 'ar') ? ($enName && $enName !== $primaryName ? $enName : '') : ($arName && $arName !== $primaryName ? $arName : '');
+                                        $isPkg = ($product->product_cat == 8);
+                                    @endphp
+                                    <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                        <span class="font-weight-bold text-dark" style="font-size: 14.5px;">
+                                            {{ $primaryName }}
+                                        </span>
+                                        @if($isPkg)
+                                            <span class="badge badge-warning text-dark font-weight-bold px-2 py-1" style="font-size: 11px; border: 1px solid #d97706;">
+                                                <i class="fa fa-gem mr-1"></i> باقة معتمدة
+                                            </span>
+                                        @endif
+                                    </div>
+                                    @if(!empty($secondaryName))
+                                        <small class="text-muted d-block font-weight-bold" style="font-size: 12px; opacity: 0.85;">{{ $secondaryName }}</small>
+                                    @endif
+                                    <small class="text-monospace text-muted d-block mt-1" style="font-size: 11px;">
+                                        <i class="fa fa-barcode mr-1"></i> {{ $product->product_code }}
+                                    </small>
                                 </td>
                                 <td>
-                                    <span class="badge badge-light border">{{ optional($product->category)->cat_name ?: 'عام' }}</span>
+                                    @php
+                                        $catObj = $product->category;
+                                        $catLabel = $catObj ? (getDataOfLang($catObj->name) ?: ($catObj->name_ar ?? 'قسم ' . $catObj->id)) : ($isPkg ? 'الباقات' : 'عام');
+                                    @endphp
+                                    <span class="badge {{ $isPkg ? 'badge-warning text-dark font-weight-bold' : 'badge-light text-dark border' }}" style="font-size: 12px; padding: 5px 9px;">
+                                        {{ $catLabel }}
+                                    </span>
                                 </td>
                                 <td class="text-center text-muted">
                                     {{ number_format($product->product_price, 2) }} ج.م

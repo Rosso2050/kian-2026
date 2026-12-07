@@ -28,11 +28,11 @@
             <form action="{{ route('admin.country_groups.countries') }}" method="GET" class="row align-items-center">
                 <div class="col-md-4 mb-2 mb-md-0">
                     <label class="small font-weight-bold text-muted mb-1">تصفية حسب المجموعة الإقليمية:</label>
-                    <select name="group_id" class="form-control" onchange="this.form.submit()">
-                        <option value="">-- جميع الدول --</option>
-                        <option value="none" {{ request('group_id') === 'none' ? 'selected' : '' }}>-- دول غير مخصصة لمجموعة --</option>
+                    <select name="group_id" class="form-control font-weight-bold" onchange="this.form.submit()" style="color: #000000 !important; background-color: #ffffff !important; font-weight: 700; border: 1.5px solid #cbd5e1;">
+                        <option value="" style="color: #000000 !important; background-color: #ffffff !important;">-- جميع الدول --</option>
+                        <option value="none" {{ request('group_id') === 'none' ? 'selected' : '' }} style="color: #000000 !important; background-color: #ffffff !important;">-- دول غير مخصصة لمجموعة --</option>
                         @foreach($groups as $g)
-                            <option value="{{ $g->id }}" {{ request('group_id') == $g->id ? 'selected' : '' }}>
+                            <option value="{{ $g->id }}" {{ request('group_id') == $g->id ? 'selected' : '' }} style="color: #000000 !important; background-color: #ffffff !important;">
                                 {{ $g->name_ar }} ({{ $g->code }})
                             </option>
                         @endforeach
@@ -40,7 +40,7 @@
                 </div>
                 <div class="col-md-5 mb-2 mb-md-0">
                     <label class="small font-weight-bold text-muted mb-1">بحث بالاسم أو الرمز:</label>
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="اسم الدولة، ISO2 (EG, AE, SA...)">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control font-weight-bold" placeholder="اسم الدولة، ISO2 (EG, AE, SA...)" style="color: #000000 !important; background-color: #ffffff !important; border: 1.5px solid #cbd5e1;">
                 </div>
                 <div class="col-md-3 d-flex align-items-end pt-4">
                     <button type="submit" class="btn btn-primary mr-2">
@@ -124,88 +124,11 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editCountryModal{{ $country->id }}">
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-open-country-modal" data-toggle="modal" data-target="#editCountryModal{{ $country->id }}" onclick="$('#editCountryModal{{ $country->id }}').modal('show')">
                                 <i class="fa fa-edit mr-1"></i> ضبط
                             </button>
                         </td>
                     </tr>
-
-                    {{-- Modal for Editing Country --}}
-                    <div class="modal fade" id="editCountryModal{{ $country->id }}" tabindex="-1" role="dialog" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered" role="document">
-                            <div class="modal-content border-0 shadow">
-                                <form action="{{ route('admin.country_groups.countries.update', $country->id) }}" method="POST">
-                                    @csrf
-                                    <div class="modal-header bg-light">
-                                        <h5 class="modal-title font-weight-bold">
-                                            <i class="fa fa-flag text-primary mr-1"></i> ضبط الدولة: {{ $country->name_ar }} ({{ $country->name_en }})
-                                        </h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <div class="modal-body p-4">
-                                        <div class="form-group mb-3">
-                                            <label class="font-weight-bold">المجموعة الإقليمية</label>
-                                            <select name="country_group_id" class="form-control">
-                                                <option value="">-- بدون مجموعة --</option>
-                                                @foreach($groups as $g)
-                                                    <option value="{{ $g->id }}" {{ $country->country_group_id == $g->id ? 'selected' : '' }}>
-                                                        {{ $g->name_ar }} (عملة: {{ $g->currency_code }})
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-6 mb-3">
-                                                <label class="font-weight-bold">رمز ISO2</label>
-                                                <input type="text" name="iso2" value="{{ $country->iso2 }}" maxlength="2" class="form-control text-uppercase font-weight-bold" placeholder="EG, AE, SA">
-                                            </div>
-                                            <div class="col-6 mb-3">
-                                                <label class="font-weight-bold">رمز ISO3</label>
-                                                <input type="text" name="iso3" value="{{ $country->iso3 }}" maxlength="3" class="form-control text-uppercase" placeholder="EGY, ARE, SAU">
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-6 mb-3">
-                                                <label class="font-weight-bold">مفتاح الهاتف</label>
-                                                <input type="text" name="phone_prefix" value="{{ $country->phone_prefix }}" class="form-control" placeholder="+20, +971">
-                                            </div>
-                                            <div class="col-6 mb-3">
-                                                <label class="font-weight-bold">المنطقة الزمنية</label>
-                                                <input type="text" name="timezone" value="{{ $country->timezone }}" class="form-control" placeholder="Africa/Cairo">
-                                            </div>
-                                        </div>
-
-                                        <hr class="my-3">
-
-                                        <div class="form-group mb-2">
-                                            <div class="custom-control custom-switch">
-                                                <input type="checkbox" class="custom-control-input" id="is_market_active_{{ $country->id }}" name="is_market_active" value="1" {{ $country->is_market_active ? 'checked' : '' }}>
-                                                <label class="custom-control-label font-weight-bold" for="is_market_active_{{ $country->id }}">سوق نشط لعمليات البيع والشحن</label>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group mb-0">
-                                            <div class="custom-control custom-switch">
-                                                <input type="checkbox" class="custom-control-input" id="registration_open_{{ $country->id }}" name="registration_open" value="1" {{ $country->registration_open ? 'checked' : '' }}>
-                                                <label class="custom-control-label font-weight-bold" for="registration_open_{{ $country->id }}">فتح تسجيل الأعضاء الجدد من هذه الدولة</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer bg-light">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
-                                        <button type="submit" class="btn btn-primary font-weight-bold">
-                                            <i class="fa fa-save mr-1"></i> حفظ التغييرات
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
                     @empty
                     <tr>
                         <td colspan="9" class="text-center py-4 text-muted">
@@ -218,4 +141,96 @@
         </div>
     </div>
 </div>
+
+{{-- Modals for Editing Countries (Outside Table for Standard Bootstrap Rendering & Accessibility) --}}
+@foreach($countries as $country)
+<div class="modal fade" id="editCountryModal{{ $country->id }}" tabindex="-1" role="dialog" aria-labelledby="editCountryModalLabel{{ $country->id }}" aria-hidden="true" style="z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow">
+            <form action="{{ route('admin.country_groups.countries.update', $country->id) }}" method="POST">
+                @csrf
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title font-weight-bold" id="editCountryModalLabel{{ $country->id }}">
+                        <i class="fa fa-flag text-primary mr-1"></i> ضبط الدولة: {{ $country->name_ar }} ({{ $country->name_en }})
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold text-dark">المجموعة الإقليمية</label>
+                        <select name="country_group_id" class="form-control font-weight-bold" style="color: #000000 !important; background-color: #ffffff !important;">
+                            <option value="" style="color: #000000 !important; background-color: #ffffff !important;">-- بدون مجموعة --</option>
+                            @foreach($groups as $g)
+                                <option value="{{ $g->id }}" {{ $country->country_group_id == $g->id ? 'selected' : '' }} style="color: #000000 !important; background-color: #ffffff !important;">
+                                    {{ $g->name_ar }} (عملة: {{ $g->currency_code }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark">رمز ISO2</label>
+                            <input type="text" name="iso2" value="{{ $country->iso2 }}" maxlength="2" class="form-control text-uppercase font-weight-bold" placeholder="EG, AE, SA" style="color: #000000 !important; background-color: #ffffff !important;">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark">رمز ISO3</label>
+                            <input type="text" name="iso3" value="{{ $country->iso3 }}" maxlength="3" class="form-control text-uppercase font-weight-bold" placeholder="EGY, ARE, SAU" style="color: #000000 !important; background-color: #ffffff !important;">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark">مفتاح الهاتف</label>
+                            <input type="text" name="phone_prefix" value="{{ $country->phone_prefix }}" class="form-control font-weight-bold" placeholder="+20, +971" style="color: #000000 !important; background-color: #ffffff !important;">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark">المنطقة الزمنية</label>
+                            <input type="text" name="timezone" value="{{ $country->timezone }}" class="form-control font-weight-bold" placeholder="Africa/Cairo" style="color: #000000 !important; background-color: #ffffff !important;">
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="form-group mb-2">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="is_market_active_{{ $country->id }}" name="is_market_active" value="1" {{ $country->is_market_active ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold text-dark" for="is_market_active_{{ $country->id }}">سوق نشط لعمليات البيع والشحن</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="registration_open_{{ $country->id }}" name="registration_open" value="1" {{ $country->registration_open ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-bold text-dark" for="registration_open_{{ $country->id }}">فتح تسجيل الأعضاء الجدد من هذه الدولة</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary font-weight-bold">
+                        <i class="fa fa-save mr-1"></i> حفظ التغييرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endforeach
+
+@section('scripts')
+<script>
+    $(document).ready(function() {
+        $(document).on('click', '.btn-open-country-modal', function(e) {
+            e.preventDefault();
+            var target = $(this).attr('data-target');
+            if (target && $(target).length) {
+                $(target).modal('show');
+            }
+        });
+    });
+</script>
+@endsection
 @endsection

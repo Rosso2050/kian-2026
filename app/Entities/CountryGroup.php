@@ -25,6 +25,8 @@ class CountryGroup extends Model
         'wallet_currency_code',
         'is_active',
         'registration_open',
+        'require_voice_recording',
+        'require_contract_upload',
         'amount_decimal_places',
         'sort_order',
         'admin_notes',
@@ -34,9 +36,27 @@ class CountryGroup extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'registration_open' => 'boolean',
+        'require_voice_recording' => 'boolean',
+        'require_contract_upload' => 'boolean',
         'amount_decimal_places' => 'integer',
         'sort_order' => 'integer',
     ];
+
+    /**
+     * Check if voice recording is required for user activation & fund transfer.
+     */
+    public function requiresVoiceRecording(): bool
+    {
+        return (bool) $this->require_voice_recording;
+    }
+
+    /**
+     * Check if contract upload is required for user activation & fund transfer.
+     */
+    public function requiresContractUpload(): bool
+    {
+        return (bool) $this->require_contract_upload;
+    }
 
     /**
      * Trading currency for this group.

@@ -115,9 +115,14 @@ class UserContractController extends Controller
                 $q->whereNull('block')->orWhere('block', '!=', 1);
             });
 
-        // New buyers appear in contracts only after voice recording is uploaded
+        // New buyers appear in contracts only after voice recording is uploaded (if their country group requires it)
         if ((int) $status === 0) {
-            $query->whereHas('voiceRecording');
+            $query->where(function ($q) {
+                $q->whereHas('voiceRecording')
+                    ->orWhereHas('countryGroup', function ($cg) {
+                        $cg->where('require_voice_recording', false);
+                    });
+            });
         }
 
         if (!is_null($search) && !is_null($searchFields)) {

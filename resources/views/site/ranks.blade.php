@@ -3,87 +3,21 @@
 @section('styles')
     <link href="{{ asset('site/node_modules/select2/dist/css/select2.min.css')}}" rel="stylesheet"/>
     <style>
-        .panel-rank.current .panel-heading {
-            background-color: #d7b805 !important;
-            color: #000000 !important;
-        }
-        .dashboard .dashboard-header {
-            padding: 0 0;
-            background-color: #FBFBFB;
-            margin-bottom: 25px;
-        }
-
-        .panel-rank {
-            background: #FFFFFF;
-            border: 1px solid #DEDEDE;
-            height: auto;
-        }
-
-        .panel-rank .panel-heading {
-            background: #9d9d9d;
-            color: #000000 !important;
-            position: relative;
-        }
-
-        .panel-rank .panel-heading .panel-title {
-            text-transform: uppercase;
-            text-align: left;
-            font-weight: lighter;
-            font-size: 18px;
-        }
-
-        .panel-rank.current .panel-heading {
-            color: #585858;
-        }
-
-        .panel-rank.current table.rank-conditions tr.completed .rank-icon {
-            color: #438932;
-        }
-
-        .panel-rank.current .panel-heading .panel-title {
-            font-weight: bold;
-        }
-
         .panel-rank .panel-heading .panel-ornament {
             font-size: 28px;
             position: absolute;
-            right: 10px;
-            top: 0;
+            inset-inline-end: 14px;
+            top: 50%;
+            transform: translateY(-50%);
         }
-
-        .panel-rank.completed .panel-heading {
-            color: #c3912f !important;
-            background-color: black;
-        }
-
-        .panel-rank.completed .panel-heading .panel-title {
-            font-weight: lighter;
-        }
-
-        .panel-rank .panel-body {
-            min-height: 100px;
-        }
-
-        .panel-rank .panel-body {
-            color: #989898;
-        }
-
-        .panel-rank.current .panel-body {
-            color: #585858;
-        }
-
-        table.rank-conditions {
-            width: 100%;
-        }
-
-
         .rank-icon {
             padding: 2px 5px;
             width: 30px;
+            font-size: 15px;
         }
-
         .rank-progress {
             text-align: right;
+            font-weight: 700;
         }
     </style>
 @endsection

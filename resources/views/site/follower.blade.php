@@ -69,7 +69,7 @@
 @endif
                     </div>
                     <div class="col-md-12 col-sm-12 col-xs-12">
-                        <h3 class="text-white bg-info text-center" style="padding: 10px 0px;border-radius: 5px;">@lang('lang.join Us Now')</h3>
+                        <h3 class="text-center font-weight-bold py-3 mb-4" style="background: var(--kian-grad-primary); color: #fff; border-radius: var(--kian-radius-md); font-size: 18px; box-shadow: var(--kian-shadow-sm);">@lang('lang.join Us Now')</h3>
                     </div>
                 </div>
                 <div class="row form-group">
@@ -106,30 +106,46 @@
                 </div>
                 <div class="row form-group">
                     <div class="col-md-2 col-sm-2 col-xs-12">
-                        <label for="fullname">@lang('lang.country')</label>
+                        <label for="country_id">@lang('lang.country')</label>
                     </div>
                     <div class="col-md-4 col-sm-4 col-xs-12">
-                        <select required onchange="select_change('#country_id', '#city_id', '{{route('get_cities')}}')"
-                                name="country_id" id="country_id" class="form-control">
+                        <select required name="country_id" id="country_id" class="form-control">
                             @foreach($countries as $country)
-                                <option value="{{$country->id}}" {{$country->id==59?'selected':''}}>{{$country['name_'.app()->getLocale()]}}</option>
+                                <option value="{{$country->id}}" {{$country->id==59?'selected':''}}>{{$country['name_'.app()->getLocale()] ?? $country->name_en}}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-2 col-sm-2 col-xs-12">
-                        <label for="fullname">@lang('lang.city')</label>
+                        <label for="governorate_id">@lang('lang.governorate')</label>
                     </div>
                     <div class="col-md-4 col-sm-4 col-xs-12">
-                        <select required name="city_id" id="city_id" class="form-control">
-                            @foreach($countries->where('id',59)->first()->cities as $city)
-                                <option value="{{$city->id}}">{{$city['name_'.app()->getLocale()]}}</option>
+                        <select required name="governorate_id" id="governorate_id" class="form-control">
+                            @foreach($states as $state)
+                                <option value="{{$state->id}}" {{$state->id==1?'selected':''}}>{{app()->getLocale() == 'en' ? ($state->name_en ?: $state->name) : $state->name}}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-12 col-sm-12 col-xs-12">
+                </div>
+
+                <div class="row form-group">
+                    <div class="col-md-2 col-sm-2 col-xs-12">
+                        <label for="city_id">@lang('lang.city')</label>
+                    </div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                        <select required name="city_id" id="city_id" class="form-control">
+                            @foreach($cities as $city)
+                                <option value="{{$city->id}}" {{$city->id==3934?'selected':''}}>{{$city['name_'.app()->getLocale()] ?? $city->name_en}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
                         <div class="g-recaptcha" data-sitekey="6Lel1LUjAAAAAHDoDaXrXIZag00Bi2V4XbWm1mEg"></div>
-                        <br/>
-                        <button type="submit" class="btn btn-info btn-block">@lang('lang.send_data')</button>
+                    </div>
+                </div>
+
+                <div class="row form-group">
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <button type="submit" class="kian-submit-btn">@lang('lang.send_data')</button>
                     </div>
                 </div>
             </form>
@@ -201,7 +217,68 @@ document.addEventListener('DOMContentLoaded', function () {
         })
 @endif
         $('#country_id').select2();
+        $('#governorate_id').select2();
         $('#city_id').select2();
+
+        function handleCountryChange(countryId, selectedGovId, selectedCityId) {
+            var $gov = $('#governorate_id');
+            var $city = $('#city_id');
+            var isAr = '{{ app()->getLocale() }}' === 'ar';
+
+            if (!countryId) {
+                $gov.empty().append('<option value="">{{ __("lang.select") }}</option>').trigger('change');
+                $city.empty().append('<option value="">{{ __("lang.select") }}</option>').trigger('change');
+                return;
+            }
+
+            $.ajax({
+                url: '{{ route("get_governorates") }}?country_id=' + countryId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (states) {
+                    $gov.empty();
+                    if (states && states.length > 0) {
+                        for (var i = 0; i < states.length; i++) {
+                            var sName = isAr ? (states[i].name || states[i].name_ar || states[i].name_en) : (states[i].name_en || states[i].name || states[i].name_ar);
+                            var isSelected = (selectedGovId && parseInt(selectedGovId) === parseInt(states[i].id)) || (!selectedGovId && i === 0 && states.length === 1);
+                            $gov.append('<option value="' + states[i].id + '" ' + (isSelected ? 'selected' : '') + '>' + sName + '</option>');
+                        }
+                    }
+                    $gov.trigger('change');
+                    handleGovChange(countryId, $gov.val(), selectedCityId);
+                }
+            });
+        }
+
+        function handleGovChange(countryId, govId, selectedCityId) {
+            var $city = $('#city_id');
+            var isAr = '{{ app()->getLocale() }}' === 'ar';
+
+            $.ajax({
+                url: '{{ route("get_cities") }}?country_id=' + countryId + '&governorate_id=' + (govId || ''),
+                type: 'GET',
+                dataType: 'json',
+                success: function (cities) {
+                    $city.empty();
+                    if (cities && cities.length > 0) {
+                        for (var i = 0; i < cities.length; i++) {
+                            var cName = isAr ? (cities[i].name_ar || cities[i].name || cities[i].name_en) : (cities[i].name_en || cities[i].name || cities[i].name_ar);
+                            var isSelected = (selectedCityId && parseInt(selectedCityId) === parseInt(cities[i].id)) || (!selectedCityId && i === 0);
+                            $city.append('<option value="' + cities[i].id + '" ' + (isSelected ? 'selected' : '') + '>' + cName + '</option>');
+                        }
+                    }
+                    $city.trigger('change');
+                }
+            });
+        }
+
+        $('#country_id').on('change', function () {
+            handleCountryChange($(this).val(), null, null);
+        });
+
+        $('#governorate_id').on('change', function () {
+            handleGovChange($('#country_id').val(), $(this).val(), null);
+        });
 
 
     </script>

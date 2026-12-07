@@ -444,8 +444,9 @@ class SiteController extends Controller
         // if($user->ref_id && in_array($user->ref_id,['kn0433','kn0996 '])){
         //     return back()->withErrors([__('lang.not_allowed_to_transfer')]);
         // }
-        if ($user->block ==1 || $user->annual_expired ==1 || (!in_array($user->contract_status, [2, 4]))) {
-            return back()->withErrors([__('lang.not_allowed_to_transfer')]);
+        $transferEligibility = $user->checkMoneyTransferEligibility();
+        if (!$transferEligibility['allowed']) {
+            return back()->withErrors([$transferEligibility['reason'] ?: __('lang.not_allowed_to_transfer')]);
         }
         if ($user->id == $request->to_id) {
             return back()->withErrors([__('lang.not_allowed_to_transfer_to_yourself')]);

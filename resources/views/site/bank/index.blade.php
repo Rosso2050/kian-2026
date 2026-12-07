@@ -264,6 +264,27 @@
 
                 </div>
                 <div class="modal-body">
+                    @php
+                        $transferCheck = $user->checkMoneyTransferEligibility();
+                    @endphp
+
+                    @if(!$transferCheck['allowed'])
+                        <div class="alert alert-warning mb-3" style="border-radius: 12px; border-inline-start: 4px solid #f59e0b;">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <i class="fa fa-exclamation-triangle fa-2x text-warning"></i>
+                                <div>
+                                    <strong class="d-block" style="font-size: 14px; color: #78350f;">@lang('lang.transfer_disabled'): {{ $transferCheck['reason'] }}</strong>
+                                    @if($user->requiresVoiceRecording() && !$user->hasVoiceRecording())
+                                        <div class="mt-2">
+                                            <a href="{{ route('site.voice.index') }}" class="btn btn-sm btn-primary font-weight-bold" style="border-radius: 8px;">
+                                                <i class="fa fa-microphone mr-1"></i> @lang('lang.record_voice_now')
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endif
 
                     <form method="post" action="{{route('site.bank.transfer')}}" id="bank_transfer_form"
                           autocomplete="off">
@@ -316,7 +337,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-dark btn-block">@lang('lang.submit')</button>
+                        <button type="submit" class="kian-submit-btn">@lang('lang.submit')</button>
                     </form>
 
 
@@ -358,7 +379,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-dark btn-block">@lang('lang.submit')</button>
+                        <button type="submit" class="kian-submit-btn">@lang('lang.submit')</button>
                     </form>
 
 
@@ -369,17 +390,17 @@
             </div>
         </div>
     </div>
-    <section id="content" style="width: 100%;margin-top: 70px">
-        <div id="breadcrumb-container">
-            <div class="container">
-                <ul class="breadcrumb">
-                    <li><a href="{{route('home')}}">@lang('lang.home')</a></li>
-                    <li class="active">@lang('lang.bank')</li>
-                </ul>
-            </div>
-        </div>
+    <section id="content" class="kian-bank-page pb-5" style="width: 100%; margin-top: 20px;">
         <div class="container">
+            {{-- Breadcrumbs --}}
+            <ul class="kian-shop-breadcrumbs mb-3">
+                <li><a href="{{ route('home') }}"><i class="fa fa-home mr-1"></i> @lang('lang.home')</a></li>
+                <li><i class="fa fa-chevron-left mx-2" style="font-size: 10px; color: var(--kian-text-subtle);"></i></li>
+                <li class="font-weight-bold" style="color: var(--kian-indigo);">@lang('lang.bank') والخدمات المالية</li>
+            </ul>
+
             @php
+                $currentCurr = current_currency_code();
                 $binaryCtx = get_user_binary_check_context($user);
                 $maxCond = 0;
                 foreach (($binaryCtx['tiers'] ?? []) as $t) {
@@ -398,314 +419,352 @@
                 $pct = $nextCond > 0 ? min(100, ($cv / $nextCond) * 100) : 0;
             @endphp
 
-            <div class="row">
-                <div class="col-md-12">
-                    <header class="content-title">
-                        <h1 class="title">@lang('lang.bank')</h1>
-                    </header>
-                    @include('layouts.system.alert')
+            @include('layouts.system.alert')
+
+            {{-- 1. Banking Hub Hero Banner --}}
+            <div class="dashboard-hero mb-4" style="background: linear-gradient(135deg, #0b1f36 0%, #17385c 50%, #1e4b7a 100%); border-radius: 18px; padding: 26px 30px; color: #fff; box-shadow: 0 10px 28px rgba(11, 31, 54, 0.16); position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 16px; position: relative; z-index: 1;">
+                    <div>
+                        <div class="d-flex align-items-center mb-2" style="gap: 8px;">
+                            <span class="badge" style="background: rgba(212, 168, 67, 0.2); color: #f5d379; border: 1px solid rgba(212, 168, 67, 0.4); border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 800;">
+                                <i class="fa fa-wallet mr-1"></i> المحفظة والبنك الرقمي
+                            </span>
+                            <span class="badge" style="background: rgba(255, 255, 255, 0.12); color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 11px;">
+                                {{ country_group_flag(current_country_group()) }} السوق: {{ optional(current_country_group())->name_ar ?? 'مصر' }} ({{ $currentCurr }})
+                            </span>
+                        </div>
+                        <h1 class="text-white font-weight-bold mb-1" style="font-size: 26px;">
+                            حساب العضو: {{ $user->fullname }}
+                        </h1>
+                        <p class="mb-0 text-light" style="font-size: 13.5px; opacity: 0.9;">
+                            إدارة الأرصدة، تحويل واستلام العمولات، شراء النقاط، ومتابعة شيكات التوازن الأسبوعية.
+                        </p>
+                    </div>
+
+                    <div class="d-flex align-items-center" style="gap: 10px;">
+                        <button type="button" class="btn btn-sm click_to_copy kian-btn-gold" data-clipboard-text="{{ $user->ref_id }}" style="border-radius: var(--kian-radius-md); font-weight: 800; padding: 8px 16px; font-size: 13px;">
+                            <i class="fa fa-copy mr-1"></i> كود العضوية IR: {{ $user->ref_id }}
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <br>
-            <div class="row form-group">
+            {{-- Annual renewal notice if applicable --}}
+            <div class="mb-3">
                 {!! check_annual_renew_remaining($user, true) !!}
             </div>
-            <style>
-                .bank-balance-box {
-                    border-radius: 14px;
-                    padding: 16px 18px;
-                    color: #0f172a;
-                    border: 1px solid rgba(15, 23, 42, 0.08);
-                    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-                }
-                .bank-balance-box .label {
-                    font-weight: 800;
-                    font-size: 13px;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    opacity: 0.75;
-                }
-                .bank-balance-box .value {
-                    font-weight: 900;
-                    font-size: 30px;
-                    line-height: 1.05;
-                    margin-top: 8px;
-                    font-variant-numeric: tabular-nums;
-                }
-                .bank-balance-box .sub {
-                    margin-top: 6px;
-                    font-weight: 700;
-                    font-size: 12px;
-                    opacity: 0.85;
-                }
-                .bank-balance-box--available {
-                    background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(99, 102, 241, 0.12));
-                }
-                .bank-balance-box--holding {
-                    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(251, 191, 36, 0.12));
-                }
-                .bank-balance-box-link {
-                    display: block;
-                    text-decoration: none !important;
-                    color: inherit;
-                }
-                .bank-balance-box-link:hover .bank-balance-box {
-                    transform: translateY(-1px);
-                    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
-                }
-            </style>
-            <div class="row form-group">
-                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-2">
-                    <div class="bank-balance-box bank-balance-box--available">
-                        <div class="label text-dark">@lang('lang.balance')</div>
-                        <div class="value">
-                            @if($user->id==ADMINUID)
+
+            {{-- 2. Modern 5-KPI Balance Cards Grid --}}
+            <div class="row mb-4" style="row-gap: 14px;">
+                {{-- Available Balance --}}
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="p-3 h-100" style="background: linear-gradient(135deg, rgba(67, 56, 202, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%); border: 1.5px solid rgba(99, 102, 241, 0.35); border-radius: 14px; box-shadow: 0 4px 14px rgba(67, 56, 202, 0.06); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted font-weight-bold" style="font-size: 12px; text-transform: uppercase;">@lang('lang.balance') (EC المتاح)</span>
+                            <span style="width: 32px; height: 32px; border-radius: 8px; background: rgba(99, 102, 241, 0.15); color: var(--kian-indigo); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                <i class="fa fa-coins"></i>
+                            </span>
+                        </div>
+                        <div class="font-weight-bold" style="font-size: 26px; color: var(--kian-text-main); line-height: 1.2;">
+                            @if($user->id == ADMINUID)
                                 &infin;
                             @else
-                                {{$balance_em}}
+                                {{ number_format((float)str_replace(',', '', $balance_em), 2) }}
                             @endif
-                            <span style="font-size: 14px; font-weight: 800;">@lang('lang.egp')</span>
+                            <small style="font-size: 13px; font-weight: 700; color: var(--kian-indigo);">{{ $currentCurr }}</small>
                         </div>
-                        <div class="sub">@lang('lang.ec')</div>
+                        <div class="text-muted mt-2" style="font-size: 11px;">متاح للتحويل والشراء والسحب</div>
                     </div>
                 </div>
-                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-2">
-                    <a class="bank-balance-box-link" href="{{ route('site.bank.holding_balance') }}">
-                        <div class="bank-balance-box bank-balance-box--holding">
-                            <div class="label text-dark">@lang('lang.holding_balance')</div>
-                            <div class="value">
-                                {{ $holding_balance ?? 0 }}
-                                <span style="font-size: 14px; font-weight: 800;">@lang('lang.egp')</span>
+
+                {{-- Holding Balance --}}
+                <div class="col-lg-3 col-md-6 col-12">
+                    <a href="{{ route('site.bank.holding_balance') }}" class="text-decoration-none d-block h-100">
+                        <div class="p-3 h-100" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(251, 191, 36, 0.04) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 14px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.06); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-muted font-weight-bold" style="font-size: 12px; text-transform: uppercase;">@lang('lang.holding_balance')</span>
+                                <span style="width: 32px; height: 32px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                                    <i class="fa fa-lock"></i>
+                                </span>
                             </div>
-                            <div class="sub">@lang('lang.holding_balance')</div>
+                            <div class="font-weight-bold" style="font-size: 26px; color: #b45309; line-height: 1.2;">
+                                {{ number_format((float)($holding_balance ?? 0), 2) }}
+                                <small style="font-size: 13px; font-weight: 700;">{{ $currentCurr }}</small>
+                            </div>
+                            <div class="text-muted mt-2 d-flex align-items-center justify-content-between" style="font-size: 11px;">
+                                <span>قيد التسوية والمراجعة</span>
+                                <i class="fa fa-arrow-left text-warning"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                {{-- BV Volume --}}
+                <div class="col-lg-2 col-md-4 col-6">
+                    <div class="p-3 h-100" style="background: var(--kian-surface); border: 1px solid var(--kian-border); border-radius: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted font-weight-bold" style="font-size: 11px; text-transform: uppercase;">@lang('lang.cv')</span>
+                            <i class="fa fa-gem text-success" style="font-size: 14px;"></i>
+                        </div>
+                        <div class="font-weight-bold" style="font-size: 22px; color: var(--kian-success);">
+                            {{ number_format((float)str_replace(',', '', $balance_bv)) }}
+                        </div>
+                        <div class="text-muted mt-1" style="font-size: 11px;">نقاط تسويق BV</div>
+                    </div>
+                </div>
+
+                {{-- Active Directs --}}
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{{ route('site.active_directs') }}" class="text-decoration-none d-block h-100">
+                        <div class="p-3 h-100" style="background: var(--kian-surface); border: 1px solid var(--kian-border); border-radius: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-muted font-weight-bold" style="font-size: 11px; text-transform: uppercase;">@lang('lang.directs')</span>
+                                <i class="fa fa-user-check text-primary" style="font-size: 14px;"></i>
+                            </div>
+                            <div class="font-weight-bold" style="font-size: 22px; color: #2563eb;">
+                                {{ $user->active_directs->count() }}
+                            </div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">مباشر نشط <i class="fa fa-arrow-left ml-1" style="font-size: 9px;"></i></div>
+                        </div>
+                    </a>
+                </div>
+
+                {{-- Waiting Members --}}
+                <div class="col-lg-2 col-md-4 col-12">
+                    <a href="{{ route('site.waiting') }}" class="text-decoration-none d-block h-100">
+                        <div class="p-3 h-100" style="background: var(--kian-surface); border: 1px solid var(--kian-border); border-radius: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-muted font-weight-bold" style="font-size: 11px; text-transform: uppercase;">@lang('lang.waiting')</span>
+                                <i class="fa fa-user-clock text-warning" style="font-size: 14px;"></i>
+                            </div>
+                            <div class="font-weight-bold" style="font-size: 22px; color: #d97706;">
+                                {{ $user->waiting->count() }}
+                            </div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">في الانتظار <i class="fa fa-arrow-left ml-1" style="font-size: 9px;"></i></div>
                         </div>
                     </a>
                 </div>
             </div>
-            <br>
-            <div class="row form-group">
 
-
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                       <a data-toggle="modal" style="margin-bottom: 35px;" data-target="#show_question_file_modal" href="javascript:void(0)"
-                       class="btn btn-dark btn-block">@lang('lang.transfer_ec')</a>
-                       <p class="text-muted small" style="margin-top: -20px; margin-bottom: 20px;">
-                           @lang('lang.transfer_ec_instructions')
-                       </p>
-
-                </div>
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                    <a data-toggle="modal" style="margin-bottom: 35px;"
-                       data-target="#buy_pc_modal" href="javascript:void(0)"
-                       class="btn btn-danger btn-block">@lang('lang.buy_pc')</a>
-
-                </div>
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                    <a style="margin-bottom: 35px;"
-                       href="{{route('site.checks')}}"
-                       class="btn btn-info btn-block">@lang('lang.checks')</a>
-
-                </div>
-            </div>
-            <br>
-            <div class=" row form-group">
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12"><b
-                        class=" btn btn-block btn-outline-primary disabled">@lang('lang.cv'):
-                        <strong>{{$balance_bv}}</strong></b></div>
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                    <a href="{{route('site.active_directs')}}"
-                       class=" btn btn-block btn-outline-primary ">@lang('lang.directs'):
-                        <strong>{{$user->active_directs->count()}}</strong></a>
-                </div>
-                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12"><a href="{{route('site.waiting')}}"
-                                                                     class=" btn btn-block btn-outline-primary ">@lang('lang.waiting')
-                        :
-                        <strong>{{$user->waiting->count()}}</strong></a></div>
-            </div>
-            <br>
-            <hr>
-            <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" data-toggle="tab" href="#transfer_in" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.transfer_in')}}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#transfer_out" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.transfer_out')}}</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#binary" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.binary')}}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#dc" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.dc')}}</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#matching" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.matching')}}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#bounce" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.bounce')}}</span>
-                    </a>
-                </li>
-                @if($user->installments->count()>0)
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#installment" role="tab" aria-selected="true">
-                            <span class="hidden-xs-down">{{__('lang.installment')}}</span>
-                        </a>
-                    </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#pc_bank" role="tab" aria-selected="true">
-                        <span class="hidden-xs-down">{{__('lang.pc_bank')}}</span>
-                    </a>
-                </li>
-
-            </ul>
-            <div class="tab-content tabcontent-border">
-                <div class="tab-pane  active" id="transfer_in" role="tabpanel">
-                    <?php $name = 'transfer_in';$items = $data->where('fromId', '!=', 0)->whereIn('type', [1, 25])->where('toId', $user->id); ?>
-                    @include('site.bank.partials.transfer_in')
-                </div>
-                <div class="tab-pane" id="transfer_out" role="tabpanel">
-                    <?php $name = 'transfer_out';$items = $data->where('toId', '!=', 0)->where('type', 1)->where('fromId', $user->id); ?>
-                    @include('site.bank.partials.transfer_out')
-                </div>
-                <div class="tab-pane" id="binary" role="tabpanel">
-                    <?php $name = 'binary';$items = $data->where('type', 5)->where('toId', $user->id); ?>
-                    @include('site.bank.partials.binary')
-                </div>
-                <div class="tab-pane" id="dc" role="tabpanel">
-                    <?php $name = 'dc';$items = $data->where('type', 8)->where('toId', $user->id); ?>
-                    @include('site.bank.partials.dc')
-                </div>
-                <div class="tab-pane" id="matching" role="tabpanel">
-                    <?php $name = 'matching';$items = $data->where('type', 22)->where('toId', $user->id); ?>
-                    @include('site.bank.partials.matching')
-                </div>
-                <div class="tab-pane" id="bounce" role="tabpanel">
-                    <?php $name = 'bounce';$items = $data->where('type', 7)->where('toId', $user->id); ?>
-                    @include('site.bank.partials.bounce')
-                </div>
-                @if($user->installments->count()>0)
-                    <div class="tab-pane" id="installment" role="tabpanel">
-                            <?php $name = 'installment';$items = $data->where('type', 21)->where('fromId', $user->id); ?>
-                        @include('site.bank.partials.installment')
+            {{-- 3. Modern Quick Actions Toolbar --}}
+            <div class="card p-3 mb-4" style="background: var(--kian-surface); border: 1px solid var(--kian-border); border-radius: 16px;">
+                <div class="row align-items-center" style="row-gap: 10px;">
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <button type="button" class="btn btn-block font-weight-bold py-2" data-toggle="modal" data-target="#show_question_file_modal" style="background: linear-gradient(135deg, #0f2c4c 0%, #15506f 100%); color: #fff; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 12px rgba(15, 44, 76, 0.2);">
+                            <i class="fa fa-paper-plane mr-1"></i> @lang('lang.transfer_ec')
+                        </button>
                     </div>
-                @endif
-                <div class="tab-pane" id="pc_bank" role="tabpanel">
-                    @include('site.bank.partials.pc_bank')
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <button type="button" class="btn btn-block font-weight-bold py-2" data-toggle="modal" data-target="#buy_pc_modal" style="background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%); color: #fff; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);">
+                            <i class="fa fa-shopping-cart mr-1"></i> @lang('lang.buy_pc')
+                        </button>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="{{ route('site.checks') }}" class="btn btn-block font-weight-bold py-2" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);">
+                            <i class="fa fa-money-check mr-1"></i> @lang('lang.checks') (الشيكات)
+                        </a>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="{{ route('site.withdraws') }}" class="btn btn-block font-weight-bold py-2" style="background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%); color: #fff; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);">
+                            <i class="fa fa-hand-holding-usd mr-1"></i> طلب سحب العمولات
+                        </a>
+                    </div>
                 </div>
             </div>
-            @if($user->voiceRecording && $user->voiceRecording->is_visible==1)
-                <a class="btn btn-primary float-right ml-2" href="{{route('site.voice.index')}}">
-                    <i class="fa fa-microphone"></i> Voice Recording
-                </a>
-            @endif
-            <div class="card mb-3 bank-binary-check-card">
-                <div class="bce-accent" aria-hidden="true"></div>
+
+            {{-- 4. Binary Check Station Card (Positioned Prime Before Tabs) --}}
+            <div class="card mb-4 bank-binary-check-card" style="border: 1px solid var(--kian-border); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); background: var(--kian-surface);">
+                <div class="bce-accent" style="height: 5px; background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1, #f59e0b);"></div>
                 <div class="card-body p-4">
-                    <div class="d-flex align-items-start justify-content-between flex-wrap">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap" style="gap: 14px;">
                         <div class="pr-md-3 mb-2 mb-md-0">
-                            <h4 class="bce-title mb-2">
-                                <i class="fa fa-money" aria-hidden="true"></i> @lang('lang.current_binary_check')
+                            <h4 class="bce-title mb-2 font-weight-bold" style="font-size: 20px; color: var(--kian-text-main);">
+                                <i class="fa fa-money-bill-wave text-success mr-1"></i> @lang('lang.current_binary_check')
                             </h4>
-                            <div class="d-flex flex-wrap align-items-center">
-                                <span class="text-secondary font-weight-bold small mr-2 mb-1">@lang('lang.source'):</span>
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+                                <span class="text-secondary font-weight-bold small">@lang('lang.source'):</span>
                                 @if(($binaryCtx['reason'] ?? '') === 'custom_binary_promo')
-                                    <span class="badge badge-pill badge-success mb-1">@lang('lang.custom_promo')</span>
+                                    <span class="badge badge-pill badge-success">@lang('lang.custom_promo')</span>
                                 @elseif(($binaryCtx['reason'] ?? '') === 'tier_by_last_month_cv')
-                                    <span class="badge badge-pill badge-primary mb-1">@lang('lang.station') {{ $binaryCtx['matched_station'] }}</span>
-                                    <span class="badge badge-pill badge-light text-dark border mb-1 ml-sm-1">@lang('lang.last_month_directs_sales_cv')</span>
+                                    <span class="badge badge-pill badge-primary">@lang('lang.station') {{ $binaryCtx['matched_station'] }}</span>
+                                    <span class="badge badge-pill badge-light text-dark border">@lang('lang.last_month_directs_sales_cv')</span>
                                 @elseif(($binaryCtx['reason'] ?? '') === 'new_member_binary_check')
-                                    <span class="badge badge-pill badge-info mb-1">@lang('lang.new_member_binary_check')</span>
-                                    <span class="badge badge-pill badge-light text-dark border mb-1 ml-sm-1">@lang('lang.last_month_directs_sales_cv')</span>
+                                    <span class="badge badge-pill badge-info">@lang('lang.new_member_binary_check')</span>
+                                    <span class="badge badge-pill badge-light text-dark border">@lang('lang.last_month_directs_sales_cv')</span>
                                 @elseif(($binaryCtx['reason'] ?? '') === 'default_check_amount')
-                                    <span class="badge badge-pill badge-warning text-dark mb-1">@lang('lang.default_check_amount')</span>
-                                    <span class="badge badge-pill badge-light text-dark border mb-1 ml-sm-1">@lang('lang.last_month_directs_sales_cv')</span>
+                                    <span class="badge badge-pill badge-warning text-dark">@lang('lang.default_check_amount')</span>
+                                    <span class="badge badge-pill badge-light text-dark border">@lang('lang.last_month_directs_sales_cv')</span>
                                 @else
-                                    <span class="badge badge-pill badge-secondary mb-1">@lang('lang.inactive_primary_node')</span>
+                                    <span class="badge badge-pill badge-secondary">@lang('lang.inactive_primary_node')</span>
                                 @endif
                             </div>
                         </div>
+
                         <div class="text-center text-md-right ml-md-auto mt-2 mt-md-0">
-                            <div class="d-inline-block text-right p-3 bce-stat">
-                                <div class="bce-stat-label mb-1">@lang('lang.check_amount')</div>
-                                <div class="h2 mb-0 bce-stat-value">
+                            <div class="d-inline-block text-right p-3 bce-stat" style="background: var(--kian-surface-soft); border: 1px solid var(--kian-border); border-radius: 12px;">
+                                <div class="bce-stat-label mb-1" style="font-size: 11px; text-transform: uppercase;">@lang('lang.check_amount')</div>
+                                <div class="h2 mb-0 bce-stat-value font-weight-bold" style="font-size: 26px; color: var(--kian-text-main);">
                                     {{ format_binary_check_amount($binaryCtx['amount']) }}
-                                    <small class="text-muted font-weight-normal" style="font-size: 0.95rem;">@lang('lang.egp')</small>
+                                    <small class="text-muted font-weight-bold" style="font-size: 13px;">{{ $currentCurr }}</small>
                                 </div>
-                                <div class="mt-3 pt-3 bce-cv-block">
-                                    <div class="bce-stat-label mb-1">@lang('lang.last_month_directs_sales_cv')</div>
-                                    <div class="bce-cv-value">{{ format_binary_check_amount($cv) }}</div>
+                                <div class="mt-2 pt-2 bce-cv-block border-top" style="border-color: var(--kian-border) !important;">
+                                    <div class="bce-stat-label mb-1" style="font-size: 11px;">@lang('lang.last_month_directs_sales_cv')</div>
+                                    <div class="bce-cv-value font-weight-bold" style="font-size: 18px; color: #ef4444;">{{ format_binary_check_amount($cv) }} BV</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-4 bce-progress-wrap">
+                    <div class="mt-4 bce-progress-wrap p-3" style="background: var(--kian-surface-soft); border-radius: 12px; border: 1px solid var(--kian-border);">
                         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
-                            <span class="text-dark font-weight-bold small">@lang('lang.progress_directs_vs_stations')</span>
-                            <span class="badge badge-pill badge-info font-weight-bold">{{ format_binary_check_amount($cv) }} / {{ format_binary_check_amount($nextCond) }}</span>
+                            <span class="font-weight-bold small" style="color: var(--kian-text-main);">@lang('lang.progress_directs_vs_stations')</span>
+                            <span class="badge badge-pill badge-info font-weight-bold">{{ format_binary_check_amount($cv) }} / {{ format_binary_check_amount($nextCond) }} BV</span>
                         </div>
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar" style="width: {{ $pct }}%;" aria-valuenow="{{ (int) round($pct) }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress" style="height: 12px; border-radius: 999px; background: #e2e8f0;">
+                            <div class="progress-bar" role="progressbar" style="width: {{ $pct }}%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #6366f1);" aria-valuenow="{{ (int) round($pct) }}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                     </div>
 
-                    <div class="row mt-4">
+                    <div class="row mt-4" style="row-gap: 12px;">
                         @php($tiersAsc = collect(($binaryCtx['tiers'] ?? []))->sortBy('station')->values())
-
                         @foreach($tiersAsc as $tier)
-                            <div class="col-md-6 col-lg-3 mb-2">
-                                <div class="p-3 bce-tier {{ (($binaryCtx['matched_station'] ?? null) == $tier['station']) ? 'is-active' : '' }}">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="p-3 bce-tier {{ (($binaryCtx['matched_station'] ?? null) == $tier['station']) ? 'is-active' : '' }}" style="border-radius: 12px; border: 1px solid var(--kian-border);">
                                     <div class="bce-tier-inner">
                                         <div class="bce-tier-top">
-                                            <span class="bce-tier-kicker">@lang('lang.station')</span>
-                                            <span class="bce-tier-num">{{ $tier['station'] }}</span>
+                                            <span class="bce-tier-kicker font-weight-bold">@lang('lang.station')</span>
+                                            <span class="bce-tier-num font-weight-bold" style="font-size: 18px;">{{ $tier['station'] }}</span>
                                         </div>
                                         <div class="bce-tier-metric bce-tier-metric--cond">
                                             <span class="bce-tier-metric-label">@lang('lang.cv_gte')</span>
-                                            <span class="bce-tier-metric-value">{{ format_binary_check_amount($tier['condition']) }}</span>
+                                            <span class="bce-tier-metric-value">{{ format_binary_check_amount($tier['condition']) }} BV</span>
                                         </div>
                                         <div class="bce-tier-metric bce-tier-metric--pay">
                                             <span class="bce-tier-metric-label">@lang('lang.check_amount')</span>
                                             <span>
                                                 <span class="bce-tier-metric-value">{{ format_binary_check_amount($tier['check_amount']) }}</span>
-                                                <span class="bce-tier-metric-curr">@lang('lang.egp')</span>
+                                                <span class="bce-tier-metric-curr">{{ $currentCurr }}</span>
                                             </span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
-                        <div class="col-md-12 col-lg-12 mb-2">
-                            <div class="p-3 bce-tier-default {{ (($binaryCtx['reason'] ?? '') === 'default_check_amount') ? 'is-active' : '' }}">
+                        <div class="col-md-12 col-lg-12">
+                            <div class="p-3 bce-tier-default {{ (($binaryCtx['reason'] ?? '') === 'default_check_amount') ? 'is-active' : '' }}" style="border-radius: 12px;">
                                 <div class="bce-tier-default-inner">
                                     <div class="bce-tier-default-head">
-                                        <span class="bce-tier-default-title">@lang('lang.default')</span>
+                                        <span class="bce-tier-default-title font-weight-bold">@lang('lang.default')</span>
                                     </div>
                                     <p class="bce-tier-default-note">@lang('lang.fallback_if_no_station_matches')</p>
                                     <div class="bce-tier-metric bce-tier-metric--pay">
                                         <span class="bce-tier-metric-label">@lang('lang.check_amount')</span>
                                         <span>
                                             <span class="bce-tier-metric-value">{{ format_binary_check_amount(\App\Entities\BinaryPromo::settings()->default_check_amount) }}</span>
-                                            <span class="bce-tier-metric-curr">@lang('lang.egp')</span>
+                                            <span class="bce-tier-metric-curr">{{ $currentCurr }}</span>
                                         </span>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 5. Transaction History Tabs --}}
+            <div class="card p-3" style="background: var(--kian-surface); border: 1px solid var(--kian-border); border-radius: 16px;">
+                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap" style="gap: 10px;">
+                    <h3 class="font-weight-bold m-0" style="font-size: 18px; color: var(--kian-text-main);">
+                        <i class="fa fa-history text-primary mr-1"></i> سجل العمليات والحركات المالية
+                    </h3>
+                    @if($user->voiceRecording && $user->voiceRecording->is_visible==1)
+                        <a class="btn btn-sm btn-outline-primary font-weight-bold" href="{{route('site.voice.index')}}">
+                            <i class="fa fa-microphone mr-1"></i> Voice Recording
+                        </a>
+                    @endif
+                </div>
+
+                <ul class="nav nav-pills mb-3" role="tablist" style="gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px;">
+                    <li class="nav-item">
+                        <a class="nav-link active font-weight-bold" data-toggle="pill" href="#transfer_in" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.transfer_in')}}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#transfer_out" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.transfer_out')}}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#binary" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.binary')}}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#dc" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.dc')}}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#matching" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.matching')}}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#bounce" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.bounce')}}
+                        </a>
+                    </li>
+                    @if($user->installments->count() > 0)
+                        <li class="nav-item">
+                            <a class="nav-link font-weight-bold" data-toggle="pill" href="#installment" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                                {{__('lang.installment')}}
+                            </a>
+                        </li>
+                    @endif
+                    <li class="nav-item">
+                        <a class="nav-link font-weight-bold" data-toggle="pill" href="#pc_bank" role="tab" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+                            {{__('lang.pc_bank')}}
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content pt-2">
+                    <div class="tab-pane fade show active" id="transfer_in" role="tabpanel">
+                        <?php $name = 'transfer_in';$items = $data->where('fromId', '!=', 0)->whereIn('type', [1, 25])->where('toId', $user->id); ?>
+                        @include('site.bank.partials.transfer_in')
+                    </div>
+                    <div class="tab-pane fade" id="transfer_out" role="tabpanel">
+                        <?php $name = 'transfer_out';$items = $data->where('toId', '!=', 0)->where('type', 1)->where('fromId', $user->id); ?>
+                        @include('site.bank.partials.transfer_out')
+                    </div>
+                    <div class="tab-pane fade" id="binary" role="tabpanel">
+                        <?php $name = 'binary';$items = $data->where('type', 5)->where('toId', $user->id); ?>
+                        @include('site.bank.partials.binary')
+                    </div>
+                    <div class="tab-pane fade" id="dc" role="tabpanel">
+                        <?php $name = 'dc';$items = $data->where('type', 8)->where('toId', $user->id); ?>
+                        @include('site.bank.partials.dc')
+                    </div>
+                    <div class="tab-pane fade" id="matching" role="tabpanel">
+                        <?php $name = 'matching';$items = $data->where('type', 22)->where('toId', $user->id); ?>
+                        @include('site.bank.partials.matching')
+                    </div>
+                    <div class="tab-pane fade" id="bounce" role="tabpanel">
+                        <?php $name = 'bounce';$items = $data->where('type', 7)->where('toId', $user->id); ?>
+                        @include('site.bank.partials.bounce')
+                    </div>
+                    @if($user->installments->count() > 0)
+                        <div class="tab-pane fade" id="installment" role="tabpanel">
+                            <?php $name = 'installment';$items = $data->where('type', 21)->where('fromId', $user->id); ?>
+                            @include('site.bank.partials.installment')
+                        </div>
+                    @endif
+                    <div class="tab-pane fade" id="pc_bank" role="tabpanel">
+                        @include('site.bank.partials.pc_bank')
                     </div>
                 </div>
             </div>

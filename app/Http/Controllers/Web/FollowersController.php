@@ -6,6 +6,7 @@ use App\Entities\City;
 use App\Entities\Country;
 use App\Entities\Follower;
 use App\Entities\FollowerDist;
+use App\Entities\State;
 use App\Entities\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class FollowersController extends Controller
 
     public function index(Request $request)
     {
-        $query = Follower::query()->with(['Country', 'City'])->where('buyed', 0);
+        $query = Follower::query()->with(['Country', 'Governorate', 'City'])->where('buyed', 0);
 
         if ($request->filled('date_from')) {
             $query->whereDate('created_at', '>=', $request->date_from);
@@ -39,25 +40,34 @@ class FollowersController extends Controller
         if ($request->filled('country_id')) {
             $query->where('country_id', $request->country_id);
         }
+        if ($request->filled('governorate_id')) {
+            $query->where('governorate_id', $request->governorate_id);
+        }
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
         }
 
-        $filterKeys = ['date_from', 'date_to', 'name', 'mobile', 'country_id', 'city_id'];
+        $filterKeys = ['date_from', 'date_to', 'name', 'mobile', 'country_id', 'governorate_id', 'city_id'];
         $data = $query->orderBy('created_at', 'desc')
             ->paginate(250)
             ->appends($request->only($filterKeys));
 
         $countries = Country::orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-        $cities = City::orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id']);
-        $defaultCountryId = Country::where('name_en', 'LIKE', '%Egypt%')->orWhere('name_ar', 'LIKE', '%مصر%')->value('id');
-        $defaultCityId = City::where('name_en', 'LIKE', '%Cairo%')->orWhere('name_ar', 'LIKE', '%القاهرة%')->value('id');
+        $states = State::orderBy('id')->get(['id', 'name', 'name_en', 'country_id']);
+        $cities = City::where(function ($q) {
+            $q->where('country_id', 59)->orWhereNotNull('state_id');
+        })->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id', 'state_id']);
+        $defaultCountryId = Country::where('name_en', 'LIKE', '%Egypt%')->orWhere('name_ar', 'LIKE', '%مصر%')->value('id') ?: 59;
+        $defaultGovId = State::where('country_id', $defaultCountryId)->value('id') ?: 1;
+        $defaultCityId = City::where('country_id', $defaultCountryId)->value('id') ?: 3934;
 
         return view('system.followers.index', compact(
             'data',
             'countries',
+            'states',
             'cities',
             'defaultCountryId',
+            'defaultGovId',
             'defaultCityId'
         ));
     }
@@ -65,7 +75,7 @@ class FollowersController extends Controller
     public function buyed(Request $request)
     {
         $query = Follower::query()
-            ->with(['Owner', 'Country', 'City', 'Dist'])
+            ->with(['Owner', 'Country', 'Governorate', 'City', 'Dist'])
             ->where('buyed', 1);
 
         if ($request->filled('date_from')) {
@@ -82,6 +92,9 @@ class FollowersController extends Controller
         }
         if ($request->filled('country_id')) {
             $query->where('country_id', $request->country_id);
+        }
+        if ($request->filled('governorate_id')) {
+            $query->where('governorate_id', $request->governorate_id);
         }
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
@@ -108,15 +121,18 @@ class FollowersController extends Controller
             }
         }
 
-        $filterKeys = ['date_from', 'date_to', 'name', 'mobile', 'country_id', 'city_id', 'owner_ref', 'is_granted'];
+        $filterKeys = ['date_from', 'date_to', 'name', 'mobile', 'country_id', 'governorate_id', 'city_id', 'owner_ref', 'is_granted'];
         $data = $query->orderBy('created_at', 'desc')
             ->paginate(250)
             ->appends($request->only($filterKeys));
 
         $countries = Country::orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-        $cities = City::orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id']);
+        $states = State::orderBy('id')->get(['id', 'name', 'name_en', 'country_id']);
+        $cities = City::where(function ($q) {
+            $q->where('country_id', 59)->orWhereNotNull('state_id');
+        })->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id', 'state_id']);
 
-        return view('system.followers.buyed', compact('data', 'countries', 'cities'));
+        return view('system.followers.buyed', compact('data', 'countries', 'states', 'cities'));
     }
 
     public function grantForm()
@@ -125,9 +141,12 @@ class FollowersController extends Controller
 
         $availableCount = Follower::where('buyed', 0)->count();
         $countries = Country::orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-        $cities = City::orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id']);
+        $states = State::orderBy('id')->get(['id', 'name', 'name_en', 'country_id']);
+        $cities = City::where(function ($q) {
+            $q->where('country_id', 59)->orWhereNotNull('state_id');
+        })->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'country_id', 'state_id']);
 
-        return view('system.followers.grant', compact('availableCount', 'countries', 'cities'));
+        return view('system.followers.grant', compact('availableCount', 'countries', 'states', 'cities'));
     }
 
     public function grantStore(Request $request)
@@ -138,6 +157,7 @@ class FollowersController extends Controller
             'ref_id' => 'required|string',
             'count' => 'required|integer|min:1|max:500',
             'country_id' => 'nullable|integer|exists:countries,id',
+            'governorate_id' => 'nullable|integer|exists:states,id',
             'city_id' => 'nullable|integer|exists:cities,id',
         ]);
 
@@ -149,6 +169,8 @@ class FollowersController extends Controller
         $query = Follower::where('buyed', 0)->orderBy('created_at', 'ASC');
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
+        } elseif ($request->filled('governorate_id')) {
+            $query->where('governorate_id', $request->governorate_id);
         } elseif ($request->filled('country_id')) {
             $query->where('country_id', $request->country_id);
         }
@@ -186,6 +208,7 @@ class FollowersController extends Controller
         $query = FollowerDist::query()
             ->with([
                 'Follower.Country',
+                'Follower.Governorate',
                 'Follower.City',
                 'Owner:id,fullname,ref_id',
                 'GrantedBy:id,fullname,ref_id',
@@ -350,8 +373,10 @@ class FollowersController extends Controller
             'mobile' => ['mobile', 'phone', 'tel', 'telephone'],
             'age' => ['age'],
             'country_id' => ['country_id', 'countryid'],
+            'governorate_id' => ['governorate_id', 'governorateid', 'state_id', 'stateid', 'gov_id'],
             'city_id' => ['city_id', 'cityid'],
             'country' => ['country'],
+            'governorate' => ['governorate', 'state', 'gov'],
             'city' => ['city'],
             'fb' => ['fb', 'facebook', 'facebook_url'],
         ];
@@ -361,8 +386,10 @@ class FollowersController extends Controller
             'mobile' => '',
             'age' => null,
             'country_id' => 0,
+            'governorate_id' => 0,
             'city_id' => 0,
             'country' => '',
+            'governorate' => '',
             'city' => '',
             'fb' => '',
         ];
@@ -380,8 +407,10 @@ class FollowersController extends Controller
         $out['mobile'] = preg_replace('/\s+/', '', (string) $out['mobile']);
         $out['fb'] = trim((string) $out['fb']);
         $out['country'] = trim((string) $out['country']);
+        $out['governorate'] = trim((string) $out['governorate']);
         $out['city'] = trim((string) $out['city']);
         $out['country_id'] = (int) $out['country_id'];
+        $out['governorate_id'] = (int) $out['governorate_id'];
         $out['city_id'] = (int) $out['city_id'];
         $out['age'] = ($out['age'] !== '' && $out['age'] !== null) ? (int) $out['age'] : null;
 
@@ -405,9 +434,33 @@ class FollowersController extends Controller
             'mobile' => 'required|string|max:30',
             'age' => 'nullable|integer|min:0|max:120',
             'country_id' => 'required|integer|exists:countries,id',
+            'governorate_id' => 'nullable|integer',
             'city_id' => 'required|integer|exists:cities,id',
             'fb' => 'nullable|url|max:255',
         ]);
+
+        $governorateId = $request->governorate_id;
+        $cityId = $request->city_id;
+
+        if ((int)$request->country_id !== 59) {
+            $country = Country::find($request->country_id);
+            $state = State::where('country_id', $request->country_id)->first();
+            if (!$state && $country) {
+                $state = State::create([
+                    'country_id' => $country->id,
+                    'name' => $country->name_ar ?: ($country->name_en ?: 'دولة'),
+                    'name_en' => $country->name_en ?: ($country->name_ar ?: 'Country'),
+                ]);
+            }
+            if ($state) {
+                $governorateId = $state->id;
+            }
+        } else {
+            if (!$governorateId && $cityId) {
+                $cityObj = City::find($cityId);
+                $governorateId = $cityObj ? ($cityObj->state_id ?: 1) : 1;
+            }
+        }
 
         try {
             Follower::create([
@@ -415,7 +468,8 @@ class FollowersController extends Controller
                 'mobile' => $request->mobile,
                 'age' => $request->age,
                 'country_id' => $request->country_id,
-                'city_id' => $request->city_id,
+                'governorate_id' => $governorateId,
+                'city_id' => $cityId,
                 'fb' => $request->fb,
                 'buyed' => 0,
             ]);

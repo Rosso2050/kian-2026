@@ -313,6 +313,10 @@ class UserManagerController extends Controller
             'node_count' => 'required|numeric',
         ]);
         $user = User::findorfail($request->user_id);
+        $activationEligibility = $user->checkActivationEligibility();
+        if (!$activationEligibility['allowed']) {
+            return back()->withErrors([$activationEligibility['reason']]);
+        }
         $user_nodes = $user->nodes;
         $activation_id = $user->getTransactionIdByKey('activation');
         $activation = ['cost' => 0, 'package' => 6, 'activation_id' => $activation_id];

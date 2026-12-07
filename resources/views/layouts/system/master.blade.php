@@ -51,7 +51,7 @@
             <link href="{{url('system/'.app()->getLocale())}}/dist/css/pages/dashboard4.css" rel="stylesheet">
             {{--            <link rel="stylesheet" href="{{url('css/sweetalert2.min.css')}}">--}}
 
-            <link rel="stylesheet" href="{{url('system/css/custom.css')}}?v=3.0">
+            <link rel="stylesheet" href="{{url('system/css/custom.css')}}?v=3.2">
 
             <link rel="stylesheet"
                   href="{{url('system/css/sweetalert2.css')}}"/>
@@ -350,16 +350,54 @@
 
             });
 
-            function loading_on() {
-                Swal.fire({
-                    title: "Processing...",
-                    text: "Please wait",
-                    imageUrl: "/loading.gif",
-                    background: '#e3ebef',
-                    showConfirmButton: false,
-                    allowOutsideClick: false
-                });
+            function loading_off() {
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                }
             }
+
+            function loading_on(customTitle, customText) {
+                var isAr = $('html').attr('lang') === 'ar' || $('html').attr('dir') === 'rtl' || !$('html').attr('lang');
+                var defaultTitle = isAr ? 'جاري المعالجة...' : 'Processing...';
+                var defaultText = isAr ? 'يرجى الانتظار لحظات، جاري تنفيذ طلبك' : 'Please wait a moment, processing your request...';
+
+                var finalTitle = (typeof customTitle === 'string' && customTitle.trim().length > 0) ? customTitle : defaultTitle;
+                var finalText = (typeof customText === 'string' && customText.trim().length > 0) ? customText : defaultText;
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        html: `
+                            <div class="kian-loading-card">
+                                <div class="kian-loader-orbit">
+                                    <div class="kian-loader-ring"></div>
+                                    <div class="kian-loader-ring-inner"></div>
+                                    <div class="kian-loader-core">
+                                        <img src="/site/images/icon.png" alt="KIAN" onerror="this.onerror=null; this.src='/site/images/logo5.png';">
+                                    </div>
+                                </div>
+                                <h4 class="kian-loading-title">${finalTitle}</h4>
+                                <p class="kian-loading-text">${finalText}</p>
+                                <div class="kian-loader-progress">
+                                    <div class="kian-loader-progress-bar"></div>
+                                </div>
+                            </div>
+                        `,
+                        showConfirmButton: false,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        background: 'transparent',
+                        backdrop: 'rgba(8, 11, 20, 0.72)',
+                        customClass: {
+                            popup: 'kian-swal-loading-popup',
+                            container: 'kian-swal-loading-container'
+                        }
+                    });
+                }
+            }
+
+            $(window).on('load pageshow', function () {
+                loading_off();
+            });
 
             $(window).bind('beforeunload', function () {
                 loading_on();
